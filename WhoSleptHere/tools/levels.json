@@ -1,0 +1,390 @@
+{
+ "animals": {
+  "olly": {
+   "name": "Olly",
+   "fur": "golden",
+   "defaultPose": "curled",
+   "poses": {
+    "curled": {
+     "cells": [
+      [
+       0,
+       0,
+       1,
+       "head"
+      ],
+      [
+       0,
+       1,
+       2,
+       "shoulder"
+      ],
+      [
+       1,
+       1,
+       2,
+       "belly"
+      ],
+      [
+       2,
+       1,
+       1,
+       "hips"
+      ],
+      [
+       2,
+       0,
+       1,
+       "tail"
+      ]
+     ]
+    },
+    "stretched": {
+     "cells": [
+      [
+       0,
+       0,
+       1,
+       "head"
+      ],
+      [
+       1,
+       0,
+       2,
+       "shoulder"
+      ],
+      [
+       2,
+       0,
+       2,
+       "belly"
+      ],
+      [
+       3,
+       0,
+       1,
+       "hips"
+      ],
+      [
+       4,
+       0,
+       1,
+       "tail"
+      ]
+     ]
+    }
+   }
+  },
+  "kitten": {
+   "name": "Kitten",
+   "fur": "gray",
+   "defaultPose": "curled",
+   "poses": {
+    "curled": {
+     "cells": [
+      [
+       0,
+       0,
+       1,
+       "head"
+      ],
+      [
+       0,
+       1,
+       1,
+       "body"
+      ],
+      [
+       1,
+       1,
+       1,
+       "tail"
+      ]
+     ]
+    },
+    "stretched": {
+     "cells": [
+      [
+       0,
+       0,
+       1,
+       "head"
+      ],
+      [
+       1,
+       0,
+       1,
+       "body"
+      ],
+      [
+       2,
+       0,
+       1,
+       "tail"
+      ]
+     ]
+    }
+   }
+  },
+  "bunny": {
+   "name": "Bunny",
+   "fur": "white",
+   "defaultPose": "curled",
+   "poses": {
+    "curled": {
+     "cells": [
+      [
+       0,
+       0,
+       1,
+       "head"
+      ],
+      [
+       1,
+       0,
+       1,
+       "head"
+      ],
+      [
+       0,
+       1,
+       1,
+       "body"
+      ],
+      [
+       1,
+       1,
+       1,
+       "body"
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "levels": [
+  {
+   "name": "Olly's Nap",
+   "goal": "Tuck Olly into the dent he left.",
+   "idea": "Turn Olly until his shape matches the dent, then slide him in.",
+   "done": "Olly napped here all afternoon.",
+   "callout": null,
+   "cols": 4,
+   "rows": 5,
+   "depth": [
+    "0000",
+    "0210",
+    "0200",
+    "0110",
+    "0000"
+   ],
+   "fur": [],
+   "tray": [
+    "olly"
+   ],
+   "poses": false,
+   "solution": [
+    {
+     "id": "olly",
+     "pose": "curled",
+     "rot": 1,
+     "x": 1,
+     "y": 1
+    }
+   ]
+  },
+  {
+   "name": "Side by Side",
+   "goal": "Olly and Bunny napped side by side. Who lay where?",
+   "idea": "A fur tuft shows who lay on that spot: golden is Olly, white is Bunny.",
+   "done": "Olly and Bunny shared the cushion.",
+   "callout": "fur",
+   "cols": 6,
+   "rows": 4,
+   "depth": [
+    "000000",
+    "012211",
+    "010111",
+    "000000"
+   ],
+   "fur": [
+    {
+     "x": 3,
+     "y": 2,
+     "fur": "golden"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "fur": "white"
+    }
+   ],
+   "tray": [
+    "olly",
+    "bunny"
+   ],
+   "poses": false,
+   "solution": [
+    {
+     "id": "olly",
+     "pose": "curled",
+     "rot": 2,
+     "x": 1,
+     "y": 1
+    },
+    {
+     "id": "bunny",
+     "pose": "curled",
+     "rot": 0,
+     "x": 4,
+     "y": 1
+    }
+   ]
+  },
+  {
+   "name": "Shoulder Kitten",
+   "goal": "Olly napped here, but the dent is extra deep. Why?",
+   "idea": "Dents add up. Someone small slept on top of Olly.",
+   "done": "The kitten curled up on Olly’s shoulder.",
+   "callout": "stack",
+   "cols": 5,
+   "rows": 5,
+   "depth": [
+    "00000",
+    "01100",
+    "00300",
+    "02300",
+    "00000"
+   ],
+   "fur": [
+    {
+     "x": 2,
+     "y": 2,
+     "fur": "gray"
+    }
+   ],
+   "tray": [
+    "olly",
+    "kitten"
+   ],
+   "poses": false,
+   "solution": [
+    {
+     "id": "olly",
+     "pose": "curled",
+     "rot": 3,
+     "x": 1,
+     "y": 1
+    },
+    {
+     "id": "kitten",
+     "pose": "curled",
+     "rot": 3,
+     "x": 1,
+     "y": 2
+    }
+   ]
+  },
+  {
+   "name": "One of You Wasn't Here",
+   "goal": "Only two of these three napped here. Who?",
+   "idea": "Olly has two heavy 2-dot spots, but this dent has only one deep spot. Did he really nap here?",
+   "done": "Olly was out in the garden the whole time!",
+   "callout": "decoy",
+   "cols": 6,
+   "rows": 5,
+   "depth": [
+    "000000",
+    "011100",
+    "012100",
+    "000000",
+    "000000"
+   ],
+   "fur": [
+    {
+     "x": 3,
+     "y": 1,
+     "fur": "gray"
+    }
+   ],
+   "tray": [
+    "olly",
+    "kitten",
+    "bunny"
+   ],
+   "poses": false,
+   "solution": [
+    {
+     "id": "bunny",
+     "pose": "curled",
+     "rot": 0,
+     "x": 1,
+     "y": 1
+    },
+    {
+     "id": "kitten",
+     "pose": "curled",
+     "rot": 3,
+     "x": 2,
+     "y": 1
+    }
+   ]
+  },
+  {
+   "name": "Cuddle Pile",
+   "goal": "All three piled up for a nap. Rebuild the pile!",
+   "idea": "Somebody was stretched out long. Try the Curl/Stretch button.",
+   "done": "What a cozy cuddle pile.",
+   "callout": "poses",
+   "cols": 7,
+   "rows": 4,
+   "depth": [
+    "0000000",
+    "0123210",
+    "0112100",
+    "0000000"
+   ],
+   "fur": [
+    {
+     "x": 2,
+     "y": 2,
+     "fur": "gray"
+    },
+    {
+     "x": 4,
+     "y": 2,
+     "fur": "white"
+    }
+   ],
+   "tray": [
+    "olly",
+    "kitten",
+    "bunny"
+   ],
+   "poses": true,
+   "solution": [
+    {
+     "id": "olly",
+     "pose": "stretched",
+     "rot": 0,
+     "x": 1,
+     "y": 1
+    },
+    {
+     "id": "kitten",
+     "pose": "stretched",
+     "rot": 0,
+     "x": 1,
+     "y": 2
+    },
+    {
+     "id": "bunny",
+     "pose": "curled",
+     "rot": 0,
+     "x": 3,
+     "y": 1
+    }
+   ]
+  }
+ ]
+}

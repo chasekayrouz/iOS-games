@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who Slept Here? · Character art</title>
+  <style>
+    :root {
+      color-scheme: light;
+      background: #fcf6e9;
+      color: #534339;
+      font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { max-width: 1580px; margin: auto; padding: 22px clamp(12px, 3vw, 46px) 46px; }
+    header, nav, .reference, .turns, .tufts { display: flex; flex-wrap: wrap; }
+    header { align-items: baseline; justify-content: space-between; column-gap: 32px; }
+    h1, h2, h3, figure { margin: 0; }
+    h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 500; }
+    h1 { font-size: clamp(32px, 5vw, 54px); letter-spacing: -.045em; }
+    h2 { margin: 0 0 15px; font-size: 30px; letter-spacing: -.03em; }
+    h3 { padding-bottom: 10px; font-size: 16px; font-weight: 650; }
+    nav { align-items: baseline; gap: 16px; }
+    a { color: #426b63; font-size: 14px; text-underline-offset: 3px; }
+    section { background: #fcf6e9; padding: 24px 0 12px; }
+    .reference { align-items: center; gap: 22px clamp(26px, 5vw, 80px); }
+    .reference figcaption { padding: 4px 0 0; }
+    .tufts { align-items: center; gap: 15px; }
+    .tufts figure { text-align: center; }
+    svg { display: block; }
+    figcaption { color: #705f51; font-size: 13px; font-weight: 550; }
+    .pose { padding: 15px 0 20px; border-top: 1px solid #decfbc; }
+    .turns { align-items: flex-start; gap: 14px clamp(14px, 1.5vw, 24px); }
+    .turns figure { max-width: 100%; }
+    .board { overflow-x: auto; }
+    .board svg { background: #f9efdf; }
+    .turns figcaption { padding-top: 6px; font-variant-numeric: tabular-nums; }
+    @media (max-width: 560px) {
+      nav { padding-top: 8px; }
+      a { padding-block: 8px; }
+    }
+  </style>
+  <script src="art.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Who Slept Here?</h1>
+    <nav aria-label="Art sheets">
+      <a href="#reference">Clue and title art</a>
+      <a href="#phone">50 px cells</a>
+      <a href="#large">100 px cells</a>
+    </nav>
+  </header>
+  <main>
+    <section id="reference" aria-label="Clue and title art"></section>
+    <section id="phone" aria-label="Poses at 50 pixels per cell"></section>
+    <section id="large" aria-label="Poses at 100 pixels per cell"></section>
+  </main>
+  <script>
+    (() => {
+      // These compact masks mirror the occupied cells at rotation zero in levels.json.
+      const sheets = [
+        ['Olly', 'curled', ['101', '111']],
+        ['Olly', 'stretched', ['11111']],
+        ['Kitten', 'curled', ['10', '11']],
+        ['Kitten', 'stretched', ['111']],
+        ['Bunny', 'curled', ['11', '11']]
+      ];
+      const svg = (label, viewBox, width, height, contents) =>
+        `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" viewBox="${viewBox}" width="${width}" height="${height}">${contents}</svg>`;
+
+      function poseBoard(name, pose, rows, cell, quarterTurns) {
+        const w = 100 * rows[0].length;
+        const h = 100 * rows.length;
+        const flipped = quarterTurns % 2;
+        const width = flipped ? h : w;
+        const height = flipped ? w : h;
+        const transform = [
+          '', `translate(${h} 0) rotate(90)`, `translate(${w} ${h}) rotate(180)`, `translate(0 ${w}) rotate(270)`
+        ][quarterTurns];
+        let grid = '';
+        rows.forEach((row, y) => [...row].forEach((occupied, x) => {
+          const fill = occupied === '1' ? '#f5cdbd' : '#faf2e5';
+          const stroke = occupied === '1' ? '#b28173' : '#d7c6b3';
+          grid += `<rect x="${x * 100 + 1}" y="${y * 100 + 1}" width="98" height="98" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+        }));
+        const degrees = quarterTurns * 90;
+        const markup = WSH_ART[name.toLowerCase()][pose]({ uid: `${name}-${pose}-${cell}-${degrees}` });
+        const board = svg(`${name} ${pose}, ${degrees} degrees`, `0 0 ${width} ${height}`,
+          width * cell / 100, height * cell / 100, `<g transform="${transform}">${grid}${markup}</g>`);
+        return `<figure><div class="board">${board}</div><figcaption>${degrees}°</figcaption></figure>`;
+      }
+
+      for (const [target, cell] of [['phone', 50], ['large', 100]]) {
+        document.getElementById(target).innerHTML = `<h2>${cell} px cells</h2>` + sheets.map(([name, pose, rows]) =>
+          `<article class="pose"><h3>${name} · ${pose}</h3><div class="turns">${[0, 1, 2, 3].map(turn =>
+            poseBoard(name, pose, rows, cell, turn)).join('')}</div></article>`
+        ).join('');
+      }
+      const hero = svg('Olly sleeping on his cushion', '0 0 300 200', 270, 180, WSH_ART.hero({uid: 'hero'}));
+      const tufts = Object.entries(WSH_ART.tuft).map(([name, draw]) =>
+        `<figure>${svg(`${name} tuft`, '-40 -40 80 80', 60, 60, draw({uid: name}))}<figcaption>${name[0].toUpperCase() + name.slice(1)}</figcaption></figure>`
+      ).join('');
+      document.getElementById('reference').innerHTML =
+        `<div class="reference"><figure>${hero}<figcaption>Title illustration</figcaption></figure><div class="tufts">${tufts}</div></div>`;
+    })();
+  </script>
+</body>
+</html>

@@ -1,5 +1,1502 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fbf1e6">
 <title>Who Slept Here?</title>
-<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#fbf1e6;color:#4a3b36;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;text-align:center}a{color:#b0644a}</style>
-</head><body><main><h1>Who Slept Here?</h1><p>Coming soon: this prototype is being built.</p><p><a href="../">All games</a></p></main></body></html>
+<style>
+:root {
+  --bg: #fbf1e6; --ink: #4a3b36; --soft: #8a6f63; --card: #fffaf3; --line: #ecd9c8;
+  --coral: #e8896b; --coral-d: #c96e52; --sage: #7fb38f; --sage-d: #5f9468;
+  --red: #d9584c; --green: #5f9e55; --gold: #e2a64a;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none;
+  background: #efdccb; color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+}
+body { position: fixed; inset: 0; }
+#app {
+  position: relative; height: 100%; max-width: 440px; margin: 0 auto; overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, #fff7ee 0%, var(--bg) 60%, #f6e6d6 100%);
+  box-shadow: 0 0 50px rgba(120, 80, 60, .18);
+}
+.screen {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px)
+           calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px);
+}
+.hidden { display: none !important; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+svg { display: block; }
+
+/* ---------- start screen ---------- */
+#start { align-items: center; justify-content: center; text-align: center; gap: 6px; touch-action: manipulation; }
+#hero { flex: 1 1 auto; min-height: 70px; max-height: 190px; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+#hero svg { height: 100%; width: auto; max-width: 100%; }
+#start h1 { margin: 2px 0 0; font-size: clamp(28px, 8.5vw, 38px); letter-spacing: -.5px; color: #5a4038; }
+#start h1 span { color: var(--coral-d); }
+.premise { margin: 0 6px; font-size: clamp(14px, 4vw, 16.5px); line-height: 1.3; color: var(--soft); }
+.howto { width: 100%; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 8px 12px 6px; text-align: left; }
+.howto h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--coral-d); }
+.howto ol { list-style: none; margin: 0; padding: 0; }
+.howto li { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: clamp(14px, 4vw, 16px); line-height: 1.22; }
+.howto li + li { border-top: 1.5px dashed var(--line); }
+.howto .num { flex: 0 0 22px; height: 22px; border-radius: 11px; background: var(--coral); color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+.howto .ico { flex: 0 0 auto; width: 50px; height: 40px; }
+.howto b { color: #5a4038; }
+.btn-big {
+  width: 100%; max-width: 330px; min-height: 54px; border-radius: 27px; font-size: 21px; font-weight: 800;
+  background: linear-gradient(#f39a7b, var(--coral)); color: #fff; box-shadow: 0 5px 0 var(--coral-d), 0 8px 18px rgba(201,110,82,.3);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.btn-big:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--coral-d), 0 4px 10px rgba(201,110,82,.3); }
+#playBtn { margin-top: 4px; }
+.picker { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--soft); }
+.picker button { min-width: 44px; min-height: 44px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); font-weight: 800; font-size: 16px; }
+.picker button.done { background: #e7f3e3; border-color: #b6d8ae; }
+.picker button:disabled { opacity: .35; }
+.allgames { display: inline-block; padding: 10px 14px; color: var(--coral-d); font-weight: 700; text-decoration: none; font-size: 15px; }
+
+/* ---------- game screen ---------- */
+#game { gap: 6px; touch-action: none; }
+#topbar { display: flex; align-items: center; gap: 4px; min-height: 44px; }
+.icon-btn { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: var(--card); border: 2px solid var(--line); flex: 0 0 44px; }
+.icon-btn:active { transform: scale(.94); }
+.icon-btn svg { width: 24px; height: 24px; }
+#helpBtn { font-weight: 900; font-size: 22px; color: var(--coral-d); }
+#lvlInfo { flex: 1; text-align: center; line-height: 1.1; }
+#lvlLabel { font-weight: 800; font-size: 15px; }
+#dots { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+#dots i { width: 9px; height: 9px; border-radius: 5px; background: #e8d3c2; display: block; }
+#dots i.done { background: var(--sage); }
+#dots i.cur { background: var(--coral); transform: scale(1.25); }
+#goal { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 6px 12px; font-size: clamp(14px, 4vw, 16px); line-height: 1.25; text-align: center; }
+#goalName { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--coral-d); font-weight: 800; }
+#goal b { color: #5a4038; }
+#boardWrap { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+#board { overflow: visible; }
+#status {
+  min-height: 42px; display: flex; align-items: center; justify-content: center; text-align: center; gap: 6px;
+  font-size: clamp(14px, 4vw, 16px); line-height: 1.2; padding: 4px 10px; border-radius: 14px; color: #5a4038;
+  transition: background .25s ease;
+}
+#status.coach { background: #fff3e6; border: 2px solid #f2b79f; font-weight: 700; }
+#status.good { background: #e9f5e4; }
+#status.warn { background: #fde9e3; }
+#status .sep { color: #c9ad9c; padding: 0 4px; }
+#status svg { display: inline-block; vertical-align: -3px; }
+#status .pip { display: inline-block; width: 12px; height: 12px; border-radius: 6px; vertical-align: -1px; }
+#status .pip.hollow { border: 2px solid #7a5a48; }
+#status .pip.full { background: #7a5a48; }
+#status .pip.heavy { background: none; color: var(--red); font-weight: 900; width: auto; height: auto; }
+#tray {
+  display: flex; gap: 6px; min-height: 96px; padding: 6px; border-radius: 20px;
+  background: repeating-linear-gradient(45deg, #e9c9a2 0 6px, #e2bd93 6px 12px);
+  border: 3px solid #cfa477; box-shadow: inset 0 2px 6px rgba(120,80,40,.25);
+}
+.slot {
+  flex: 1 1 0; min-width: 0; position: relative; border-radius: 14px; background: rgba(255,250,243,.92);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px 3px; touch-action: none;
+}
+.slot .art { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.slot .name { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.slot .name svg { width: 16px; height: 16px; }
+.slot .art { position: relative; }
+.slot.out .art::after { content: "on cushion"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 1px 7px; font-size: 11.5px; font-weight: 800; color: var(--soft); }
+.slot.out .art svg { opacity: .28; }
+.slot.wiggle { animation: wiggle .45s ease; }
+@keyframes wiggle { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-4deg) } 75% { transform: rotate(4deg) } }
+.pose-btn {
+  position: absolute; top: -10px; right: -6px; min-width: 44px; height: 44px; padding: 0 6px; border-radius: 22px;
+  display: flex; align-items: center; justify-content: center; gap: 2px;
+}
+.pose-btn span { display: flex; align-items: center; gap: 2px; background: var(--card); border: 2px solid #b9a6d9; color: #6a55a0; border-radius: 14px; padding: 2px 7px; font-size: 11.5px; font-weight: 800; box-shadow: 0 2px 4px rgba(90,60,120,.18); }
+#controls { display: flex; gap: 8px; }
+#controls button {
+  flex: 1; min-height: 48px; border-radius: 24px; background: var(--card); border: 2px solid var(--line);
+  font-weight: 800; font-size: 15.5px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 3px 0 var(--line);
+}
+#controls button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+#controls button:disabled { opacity: .45; }
+#controls svg { width: 20px; height: 20px; }
+#hintBtn { background: #fff6dc !important; border-color: #f0d68f !important; box-shadow: 0 3px 0 #f0d68f !important; }
+
+/* drag layer, hand, fx */
+#dragLayer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; overflow: visible; }
+#hand { position: fixed; left: 0; top: 0; width: 54px; height: 54px; pointer-events: none; z-index: 45; opacity: 0; }
+#hand.tap { opacity: 1; animation: handTap 1.1s ease-in-out infinite; }
+#hand.drag { animation: handDrag 2.2s ease-in-out infinite; }
+#hand::before { content: ""; position: absolute; left: 3px; top: -1px; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; border: 3px solid rgba(232,137,107,.8); opacity: 0; }
+#hand.tap::before { animation: ripple 1.1s ease-out infinite; }
+@keyframes handTap { 0%, 100% { transform: translate(var(--x), var(--y)) scale(1); } 45% { transform: translate(var(--x), calc(var(--y) + 7px)) scale(.88); } }
+@keyframes ripple { 0%, 35% { opacity: 0; transform: scale(.4); } 45% { opacity: 1; } 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes handDrag {
+  0% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1); }
+  12% { opacity: 1; transform: translate(var(--x), var(--y)) scale(.88); }
+  72% { opacity: 1; transform: translate(var(--x2), var(--y2)) scale(.88); }
+  86%, 100% { opacity: 0; transform: translate(var(--x2), var(--y2)) scale(1); }
+}
+#fx { position: absolute; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.zzz { position: absolute; font-weight: 900; color: #8f7bc4; font-size: 20px; animation: zzz 2.4s ease-out forwards; text-shadow: 0 1px 0 #fff; }
+@keyframes zzz { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, -60px) scale(1.25); } }
+.spark { position: absolute; width: 14px; height: 14px; animation: spark 1.2s ease-out forwards; }
+@keyframes spark { 0% { opacity: 0; transform: scale(.2) rotate(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.2) rotate(90deg) translateY(-20px); } }
+
+.breathe { animation: breathe 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.breathe.knead { animation: knead .5s ease-in-out 4, breathe 2.6s ease-in-out 2s infinite; }
+.breathe.sigh { animation: sigh 1.6s ease-in-out 1, breathe 2.6s ease-in-out 1.6s infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes knead { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.02, .98) rotate(-2.5deg); } 70% { transform: scale(.98, 1.02) rotate(2.5deg); } }
+@keyframes sigh { 0% { transform: scale(1); } 40% { transform: scale(1.07); } 100% { transform: scale(1); } }
+.sighpuff { position: absolute; font-weight: 900; color: #fff; font-size: 22px; text-shadow: 0 0 6px rgba(160,110,90,.6); animation: zzz 1.6s ease-out forwards; }
+/* toast */
+#toast {
+  position: absolute; left: 12px; right: 12px; z-index: 35; bottom: calc(env(safe-area-inset-bottom) + 168px);
+  background: #5a4038; color: #fff; border-radius: 18px; padding: 10px 10px 10px 14px; font-size: 15px; line-height: 1.25;
+  display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 22px rgba(60,30,20,.3);
+  transition: opacity .25s ease, transform .25s ease;
+}
+#toast.off { opacity: 0; transform: translateY(10px); pointer-events: none; }
+#toast .msg { flex: 1; }
+#toast button { flex: 0 0 auto; min-height: 44px; padding: 0 14px; border-radius: 22px; background: #fff; color: #5a4038; font-weight: 800; }
+
+/* modal */
+#modal { position: absolute; inset: 0; z-index: 60; background: rgba(74,59,54,.38); display: flex; align-items: center; justify-content: center; padding: 16px; touch-action: none; }
+#modal .card {
+  width: 100%; max-width: 360px; max-height: 100%; overflow: auto; background: var(--card); border-radius: 26px; padding: 18px 18px 16px;
+  text-align: center; box-shadow: 0 16px 40px rgba(60,30,20,.3); animation: pop .35s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#modal h2 { margin: 0 0 6px; font-size: 23px; color: #5a4038; }
+#modal p { margin: 6px 0; font-size: 16px; line-height: 1.32; }
+#modal .diagram { display: flex; justify-content: center; margin: 6px 0; }
+#modal .row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+#modal .row button { flex: 1; min-height: 50px; border-radius: 25px; font-weight: 800; font-size: 18px; }
+.btn-main { background: var(--coral); color: #fff; box-shadow: 0 4px 0 var(--coral-d); }
+.btn-alt { background: #f3e6da; color: #5a4038; box-shadow: 0 4px 0 #e2cdb9; }
+#modal .legend { text-align: left; margin: 8px 0 0; padding: 8px 10px; background: #fbf1e6; border-radius: 14px; font-size: 14.5px; }
+#modal .legend div { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+#modal .legend svg { flex: 0 0 auto; }
+#modal .howto { border: 0; padding: 0; background: none; }
+#modal .picker { margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="start" class="screen">
+    <div id="hero"></div>
+    <h1>Who Slept <span>Here?</span></h1>
+    <p class="premise">The animals just woke up. Read the dents and fur they left to find out who napped where.</p>
+    <div class="howto" id="howtoStart"></div>
+    <div class="picker hidden" id="startPicker"></div>
+    <button class="btn-big" id="playBtn">Play</button>
+    <a class="allgames" href="../">&#8592; All games</a>
+  </section>
+
+  <section id="game" class="screen hidden">
+    <header id="topbar">
+      <button class="icon-btn" id="homeBtn" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" fill="#e8896b" stroke="#c96e52" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <div id="lvlInfo"><div id="lvlLabel">Level 1 of 5</div><div id="dots"></div></div>
+      <button class="icon-btn" id="muteBtn" aria-label="Sound"></button>
+      <button class="icon-btn" id="helpBtn" aria-label="How to play">?</button>
+    </header>
+    <div id="goal"><div id="goalName"></div><b>Goal:</b> <span id="goalText"></span></div>
+    <div id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="status"></div>
+    <div id="tray"></div>
+    <nav id="controls">
+      <button id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 7 4 11.5 9 16" fill="none" stroke="#5a4038" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11.5h9.5a5 5 0 0 1 0 10H11" fill="none" stroke="#5a4038" stroke-width="2.4" stroke-linecap="round"/></svg>Undo</button>
+      <button id="restartBtn"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="#5a4038" stroke-width="2.4" stroke-linecap="round"/><path d="M17.5 3.5v4h-4" fill="none" stroke="#5a4038" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Restart</button>
+      <button id="hintBtn"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" fill="#ffd966" stroke="#c99a2e" stroke-width="1.6"/><path d="M9.5 18.5h5M10.5 21h3" stroke="#c99a2e" stroke-width="1.8" stroke-linecap="round"/></svg>Hint</button>
+    </nav>
+    <div id="toast" class="off"><div class="msg"></div><button id="toastUndo">Undo</button></div>
+  </section>
+
+  <div id="fx"></div>
+  <div id="modal" class="hidden"><div class="card" id="modalCard"></div></div>
+</div>
+<svg id="dragLayer" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="hand"><svg viewBox="0 0 54 54" width="54" height="54"><g transform="translate(3 -1)"><path d="M12 30V8.5a4 4 0 0 1 8 0V24l1-.2v-3.3a4 4 0 0 1 7.6-1.6l.4.9a4 4 0 0 1 7 1.4v1.2a3.8 3.8 0 0 1 6.5 2.6V34c0 9-6 15-14.5 15h-1.5c-5 0-8.6-2.4-11.6-6.7L9.6 36.4a3.7 3.7 0 0 1 5.6-4.8z" fill="#fff" stroke="#5a4038" stroke-width="2.6" stroke-linejoin="round" transform="translate(-12 0)"/></g></svg></div>
+
+<script>
+/*ART-BEGIN*/
+// Local SVG coordinates use 100 units per cushion cell.
+const WSH_ART = (() => {
+  const path = (d, fill, stroke, width = 3.4) =>
+    `<path d="${d}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${width}"` : ''}/>`;
+  const line = (d, stroke, width = 2.7) => path(d, 'none', stroke, width);
+  const oval = (cx, cy, rx, ry, fill) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+  const art = (...parts) => `<g stroke-linecap="round" stroke-linejoin="round">${parts.join('')}</g>`;
+  const move = (transform, ...parts) => `<g transform="${transform}">${parts.join('')}</g>`;
+
+  const cocoa = '#795442', gold = '#efb66d', honey = '#d99a57', apricot = '#f7cb88', cream = '#ffe0a6';
+  const ink = '#503e3b', blush = '#eaa38b';
+  const dogHead = () => art(
+    // Far ear, fleece cap, then the near ear turn over each other.
+    path('M68 28C77 19 88 24 92 36Q100 45 95 52Q99 65 89 70Q85 75 77 69L67 50Z', honey, cocoa),
+    path('M18 47Q12 37 23 28Q22 18 35 17Q41 7 51 12Q61 6 69 16Q81 16 82 28Q92 33 88 43Q96 51 90 60Q94 70 82 75Q78 86 66 83Q58 91 47 84Q34 87 29 78Q15 78 15 66Q9 56 18 47Z', apricot, cocoa),
+    path('M31 24Q34 15 46 16Q50 12 56 15Q47 17 47 24Q39 20 34 28Z', cream),
+    path('M25 26C15 23 9 32 9 40Q1 48 6 56Q3 64 10 69Q10 76 18 77Q22 84 30 79Q39 79 39 70C43 64 38 58 34 54Q26 44 29 35', honey, cocoa),
+    line('M14 47Q11 55 16 59M19 66Q18 71 23 73', '#bc804e', 2.4),
+    path('M39 61Q44 56 50 57C52 51 56 45 60 46Q65 48 64 57Q77 54 82 61C89 72 77 79 69 78Q63 84 55 78Q45 80 40 75Q34 71 39 61Z', cream),
+    oval(40, 58, 5.7, 3.5, blush), oval(82, 55, 4.8, 3.1, blush),
+    line('M34 48Q40 54 47 47M67 46Q73 52 80 44', ink, 3.6),
+    path('M52 59C54 55 66 54 69 57Q70 62 62 66Q55 67 52 61Z', ink),
+    line('M58 58L62 57.5', '#b79581', 1.7),
+    line('M61 66Q62 73 67 71', ink, 2.1),
+    line('M46 30Q48 34 52 33Q56 32 55 29', '#cb945c', 2.3)
+  );
+  const collar = (transform) => move(transform,
+    path('M-31 -7Q-2 2 28 -8L29 2Q-1 14 -32 3Z', '#75aaa0', '#516e66', 2.8),
+    line('M-26 -4Q-3 3 16 -3', '#b1d0b7', 1.7),
+    line('M15 0L16 8', cocoa, 2.4),
+    path('M15 6C22 4 25 12 19 16C11 20 7 9 15 6Z', '#ffda7e', cocoa, 2.1)
+  );
+
+  function ollyCurled() {
+    return art(
+      path('M37 74C54 67 76 70 84 86Q94 84 96 96C97 111 111 115 124 115Q135 111 144 118Q169 126 186 114Q195 108 204 110C212 99 226 88 242 88C269 85 288 102 289 127Q299 138 291 151Q292 165 279 171Q275 183 261 183Q252 194 239 189Q225 198 213 191Q198 198 184 191Q169 198 157 191Q142 198 128 191Q113 198 98 190Q80 197 69 186Q53 191 42 181Q28 185 21 173Q8 170 10 157Q0 146 7 135Q2 123 12 114Q8 100 20 93Q20 79 37 74Z', gold, cocoa),
+      path('M15 141Q18 158 31 158Q30 171 45 170Q51 182 68 177Q78 189 91 183Q104 192 121 186Q134 192 150 187Q164 193 177 187Q194 193 208 186Q224 193 238 184Q254 190 268 177Q275 178 282 171Q275 183 261 182Q251 193 238 187Q224 196 213 189Q198 195 184 189Q170 195 157 189Q142 196 128 189Q112 196 98 187Q81 194 69 183Q52 188 43 178Q29 183 23 170Q11 168 12 156Q8 150 15 141Z', honey),
+      path('M22 111Q17 119 24 123Q26 114 34 113Q36 105 44 102Q32 98 27 107Z', apricot),
+      line('M32 147Q35 154 42 152Q47 159 54 154M129 144Q135 150 142 144M164 172Q170 177 175 170', '#c78b55', 2.8),
+      path('M45 120Q55 113 63 114Q70 105 78 103C83 96 94 96 96 105Q99 112 91 117Q83 123 74 124Q65 135 55 135', gold, cocoa, 2.7),
+      line('M88 104L83 107M91 109L87 112', '#c78b55', 2.1),
+      // The hind leg tucks toward the belly; its short toe marks face inward.
+      path('M248 137C229 125 213 139 208 153Q188 151 183 162Q178 173 193 176Q204 181 217 173C236 177 248 169 253 161', gold, cocoa, 2.8),
+      line('M191 167Q194 162 199 162M197 172Q199 167 204 167', honey, 2.1),
+      // Raised plume curls back toward the nose, leaving the center cell open.
+      path('M261 145C282 142 295 124 290 108Q297 97 290 87Q295 74 286 65Q290 52 279 45Q278 32 265 31Q259 20 247 23Q237 12 226 19Q215 13 201 23Q213 26 215 33Q205 33 201 41Q211 41 214 49Q209 54 210 61C226 53 235 65 233 80Q226 92 233 102Q226 116 237 123', apricot, cocoa),
+      path('M204 24Q217 18 226 23Q238 16 246 28Q259 24 266 36Q256 32 251 38Q243 31 239 38Q229 31 224 37Q219 30 213 30Z', cream),
+      line('M244 52Q252 50 254 57Q261 56 264 63M247 105Q241 111 247 117', '#cd945d', 2.6),
+      collar('translate(49 99) rotate(-22)'),
+      move('translate(2 14) rotate(-24 52 51)', dogHead())
+    );
+  }
+
+  function ollyStretched() {
+    return art(
+      // Two relaxed forelegs and a back paw peek out beyond the coat.
+      path('M133 23C103 26 69 17 42 22L23 25Q13 25 12 18Q5 14 12 9Q13 3 23 6Q28 2 37 7L111 10Q127 9 133 23Z', apricot, cocoa),
+      path('M349 58Q373 55 393 68L420 77Q429 78 429 85Q431 93 421 93Q415 98 407 91Q386 86 362 84Z', apricot, cocoa),
+      path('M126 59C99 66 66 71 37 73Q28 68 20 74Q9 72 8 80Q1 87 11 91Q15 97 25 93Q34 96 40 89L100 83Q118 84 126 74Z', apricot, cocoa),
+      line('M14 86Q15 82 19 81M21 90Q23 86 27 85M417 82L424 85', honey, 2.4),
+      path('M347 42C364 24 380 21 404 28C425 36 435 36 451 29Q462 25 465 18Q473 20 473 26Q486 24 492 11Q499 26 488 37Q493 39 491 44Q484 52 478 53Q478 60 468 63Q463 70 453 68Q444 75 434 70C408 73 389 52 365 62Z', apricot, cocoa),
+      path('M438 39Q451 38 460 31Q468 29 471 24L470 32Q485 30 491 21Q487 37 474 41Q464 46 456 43Q449 48 438 46Z', cream),
+      path('M86 27Q91 14 105 16Q112 6 125 11Q138 3 150 10Q165 3 177 11Q195 7 208 15C233 20 252 19 272 20Q287 14 299 17Q314 9 326 15Q339 7 352 14Q370 12 377 24Q394 27 392 42Q404 52 396 64Q395 75 383 78Q376 88 362 84Q349 94 336 86Q322 92 309 84Q296 87 283 78C260 70 239 74 217 80Q204 90 190 85Q175 95 161 87Q144 96 132 86Q116 93 108 82Q93 85 87 72Q73 68 79 54Q70 41 86 27Z', gold, cocoa),
+      path('M92 65Q98 72 108 69Q114 81 129 75Q140 86 154 79Q166 88 179 81Q193 87 205 79C236 70 261 62 285 73Q302 81 313 78Q326 86 341 80Q355 87 364 80Q379 83 388 71Q388 75 382 76Q373 86 361 82Q349 91 337 84Q322 90 310 82Q296 85 284 76C255 67 234 73 216 78Q203 88 189 83Q175 92 162 85Q145 94 132 84Q118 91 109 80Q98 83 92 72Z', honey),
+      path('M116 23Q118 16 128 18Q134 11 143 16Q137 18 136 23Q128 20 125 26Z', apricot),
+      path('M96 24Q108 18 122 22Q136 25 139 36Q132 31 126 34Q121 27 113 31Q110 36 105 37Q111 45 105 52Q109 60 103 65L95 66Z', apricot),
+      line('M150 54Q155 60 163 53M225 39Q230 44 237 38M285 57Q292 53 299 57M327 64Q336 46 351 48Q360 47 366 52', '#c58a56', 2.8),
+      line('M83 78Q110 78 120 66', '#bc8451', 2.5),
+      collar('translate(99 47) rotate(-81)'),
+      move('translate(13 1) scale(.91) rotate(67 51 51)', dogHead())
+    );
+  }
+
+  const catInk = '#535664', catFur = '#afb4c2', silver = '#d9d9df', stripe = '#787f91', catPink = '#e8a6a3';
+  const catHead = () => art(
+    path('M17 43C14 32 14 13 18 9Q27 9 41 23Q54 19 66 23Q82 6 89 9Q93 16 87 44Q95 53 91 65L95 68L87 72Q83 87 63 88Q48 94 33 87Q19 86 14 74L7 70L13 65Q8 53 17 43Z', catFur, catInk),
+    path('M21 17Q28 20 35 28Q26 29 20 37Q18 28 21 17ZM73 28Q79 20 85 17Q87 24 82 37Q78 31 73 28Z', catPink),
+    path('M39 25Q41 24 44 25Q47 33 46 39Q41 35 39 25ZM49 24Q52 22 56 24L53 39Q49 34 49 24ZM61 25Q64 24 67 25Q65 32 59 36Z', stripe),
+    path('M15 51Q23 52 27 59Q19 58 14 56ZM89 47Q82 50 79 55Q85 54 90 51Z', stripe),
+    path('M26 70C28 62 39 62 46 65Q51 58 58 62Q63 65 68 62C81 60 85 69 78 76Q70 85 56 85Q39 90 28 79Z', silver),
+    oval(26, 65, 6.2, 3.8, catPink), oval(79, 62, 5.9, 3.5, catPink),
+    line('M26 53Q33 61 42 53M61 52Q69 59 77 50', '#43454f', 3.7),
+    path('M47 66Q51 63 57 65Q58 68 53 71Q49 72 47 66Z', '#ab7079'),
+    line('M53 71Q50 76 47 73M53 71Q55 75 59 72', '#645761', 2.15),
+    line('M20 69L6 65M22 74L9 76M82 65L96 60M83 71L96 71', catInk, 2.15)
+  );
+
+  function kittenCurled() {
+    return art(
+      path('M40 79C57 68 76 76 84 95Q89 105 92 118C110 130 113 153 105 168Q99 190 77 191C54 204 21 193 11 171C-1 148 7 115 22 102Q25 86 40 79Z', catFur, catInk),
+      path('M9 140Q20 139 32 151Q17 149 8 146ZM11 155Q23 154 34 164Q21 164 13 161ZM72 92Q85 96 86 107Q78 102 72 92Z', stripe),
+      path('M25 167Q40 182 54 178Q71 182 84 168Q82 187 68 191Q42 196 25 178Z', '#98a0b1'),
+      path('M80 127C65 120 48 131 47 147Q35 147 31 156Q29 165 40 168Q59 177 73 164', catFur, catInk, 2.8),
+      path('M32 156Q38 149 47 150Q53 154 52 161Q47 166 41 166Q32 166 32 161Z', silver),
+      line('M37 159L41 156M43 163L47 160', '#9ca3b2', 2),
+      // One continuous hooked tail, with broad rings that follow its bends.
+      path('M56 182C78 192 114 182 130 163C144 148 140 141 135 137C127 133 119 132 117 123C114 109 128 102 144 107C170 109 187 127 182 148C180 174 154 191 122 194Q83 198 57 191', catFur, catInk),
+      path('M117 119Q120 104 136 107Q147 108 153 112Q141 119 137 134Q127 131 122 129Q118 126 117 119Z', stripe),
+      path('M158 168Q161 159 177 153Q175 161 169 169Q162 175 152 176ZM123 173Q128 169 132 163Q134 180 127 191L119 192Q125 181 123 173Z', stripe),
+      line('M104 187Q116 183 122 176', '#d0d1da', 2.8),
+      path('M44 115Q53 109 64 108C68 101 78 98 84 101Q90 105 87 111Q85 118 72 118Q64 126 56 126', catFur, catInk, 2.6),
+      line('M81 105L77 108M84 109L80 112', stripe, 2),
+      move('translate(3 15) rotate(-25 51 52) scale(.96)', catHead())
+    );
+  }
+
+  function kittenStretched() {
+    return art(
+      path('M111 22Q85 15 45 13Q31 7 23 12Q16 14 20 21Q23 27 32 26Q48 23 65 30L104 38Z', silver, catInk),
+      path('M171 61Q189 55 202 68L219 76Q230 76 231 84Q231 94 219 90Q213 93 205 86L181 80Z', silver, catInk),
+      path('M80 62Q64 69 43 75Q31 74 24 81Q14 83 18 89Q18 96 30 93Q40 96 47 88Q69 87 91 77Z', silver, catInk),
+      line('M23 89L28 85M31 90L36 86M220 82L225 85', '#9da4b2', 2.1),
+      path('M177 32C200 19 217 27 233 40C247 52 257 52 263 44Q271 35 266 25C259 11 274 4 284 14C299 30 291 58 277 67C261 81 237 74 221 62C203 49 196 48 180 58Z', catFur, catInk),
+      path('M265 18C265 8 277 8 283 16Q291 24 289 36Q282 29 268 30Q268 23 265 18ZM261 48Q266 44 268 39Q276 43 281 54Q277 61 273 63Q274 52 261 48ZM229 39L237 45Q232 54 234 66L226 62Q222 50 229 39Z', stripe),
+      path('M73 28C84 16 101 5 120 12C142 16 152 23 166 20C186 15 204 25 205 45C209 64 195 79 180 79Q164 84 147 78C131 75 118 86 99 86Q77 88 66 71Q58 49 73 28Z', catFur, catInk),
+      path('M93 16Q102 12 110 13Q111 24 119 32Q107 31 93 16ZM114 14L124 15Q127 24 134 29Q124 29 114 14ZM164 22Q171 19 178 21Q178 31 181 37Q170 34 164 22Z', stripe),
+      path('M78 72Q92 80 104 75C121 68 135 63 151 67Q169 71 184 64Q193 62 199 53Q195 69 181 73Q165 80 150 74Q137 70 117 78Q92 90 78 78Z', '#969eae'),
+      line('M162 59Q170 49 184 52', stripe, 2.8),
+      move('translate(11 5) scale(.87) rotate(60 51 51)', catHead())
+    );
+  }
+
+  const hareLine = '#88776f', ivory = '#fffaf0', oat = '#e9ded3', rose = '#efb8b6';
+  function bunnyCurled() {
+    return art(
+      path('M36 132C29 106 41 78 61 65C77 50 110 46 134 60C151 70 165 89 171 111C182 132 182 151 171 166Q166 180 150 181C135 194 111 194 93 190Q68 194 51 182Q31 179 27 164Q24 151 36 132Z', ivory, hareLine),
+      path('M35 141Q34 165 52 170Q68 185 92 181C118 188 148 180 160 164Q172 156 174 147Q175 165 162 173Q153 181 148 178Q126 195 94 187Q68 192 52 179Q28 176 30 155Z', oat),
+      line('M35 154Q42 146 53 151M148 151Q160 145 169 152', '#cab9af', 3),
+      // Long lop ears rest on the outside of the loaf, exposing their pink lining.
+      path('M64 36C46 22 30 32 24 53C17 72 12 105 18 125C22 141 32 144 42 132C55 115 63 81 66 59Z', ivory, hareLine),
+      path('M48 45C33 42 27 65 24 87Q19 116 27 129Q35 133 42 113C48 94 56 67 57 54Z', rose),
+      line('M30 113Q32 86 42 67', '#d79799', 2.4),
+      path('M130 36C150 23 165 35 171 55C179 72 190 103 184 124C180 140 169 141 158 128C143 111 133 80 129 58Z', ivory, hareLine),
+      path('M146 43C160 43 168 65 174 85Q185 117 175 129Q168 131 159 109C151 89 143 68 140 53Z', rose),
+      line('M173 114Q170 91 158 69', '#d79799', 2.4),
+      // Forepaws are just visible under the cheek ruff.
+      path('M61 97Q64 88 74 89Q87 90 87 104Q86 118 74 119Q60 121 58 111Q57 102 61 97ZM108 102Q110 90 121 89Q135 88 137 101Q141 115 127 118Q112 122 108 111Z', ivory, hareLine, 2.9),
+      line('M65 112L67 107M74 114L75 109M121 113L122 108M130 110L130 106', '#cbbbaf', 2),
+      path('M45 65C45 47 55 27 69 21Q79 14 88 17Q89 13 87 10Q95 9 101 16Q111 9 119 15L115 19C136 20 148 39 150 57Q163 72 152 88Q146 101 129 101Q111 113 93 105Q74 109 62 100Q43 98 40 85Q33 78 39 73L36 69Z', ivory, hareLine),
+      path('M45 83Q51 92 64 91Q79 103 93 98Q105 104 117 98Q132 98 141 91Q145 91 150 86Q146 97 130 98Q112 110 94 102Q75 106 63 97Q48 96 45 83Z', oat),
+      oval(61, 76, 8, 4.4, '#f3c7bd'), oval(134, 74, 8, 4.4, '#f3c7bd'),
+      line('M60 63Q69 73 80 65M112 63Q124 71 133 60', '#5c5050', 4.3),
+      path('M89 77Q96 73 103 76Q106 79 98 84Q92 85 89 77Z', '#c88789'),
+      line('M97 84Q95 91 89 88M97 84Q100 90 105 86', '#786363', 2.3),
+      line('M59 84L45 82M62 89L49 92M135 81L149 77M135 87L149 88', '#b7a49b', 2.2),
+      line('M84 33Q89 27 95 31', '#e5d8cb', 3),
+      path('M77 170Q74 160 85 157Q89 147 100 151Q109 144 116 153Q128 151 130 162Q140 168 132 178Q133 189 121 190Q115 199 104 193Q93 198 86 189Q73 190 74 180Q69 174 77 170Z', ivory, hareLine, 3.2),
+      path('M79 173Q82 182 91 179Q96 188 105 183Q115 190 124 181Q125 188 119 188Q113 195 104 190Q95 195 88 186Q77 187 78 180Z', oat)
+    );
+  }
+
+  const tuft = {
+    golden: () => art(
+      path('M-24 16C-35 7 -28 -7 -15 -8Q-21 -15 -19 -24Q-12 -19 -7 -18C5 -33 25 -22 23 -9C37 -1 30 20 18 22Q10 29 1 25Q-11 29 -24 16Z', apricot, cocoa, 3.3),
+      line('M-17 7C-21 -2 -7 -8 -4 0C-2 7 -11 9 -11 3M1 10C5 17 17 11 14 3Q12 -1 9 0', '#b98150', 3.2),
+      line('M-4 -11Q4 -20 12 -13', cream, 3)
+    ),
+    gray: () => art(
+      path('M-25 18C-22 9 -21 -1 -25 -10Q-16 -9 -11 -3Q-10 -16 -16 -25Q-3 -23 6 -11Q9 -23 7 -31C23 -21 27 -4 24 10Q21 23 6 27Q-14 32 -25 18Z', catFur, catInk, 3.3),
+      path('M-17 8Q-3 8 4 0Q2 9 -17 16ZM1 13Q20 7 23 -4Q25 9 15 16Q9 18 1 18Z', stripe)
+    ),
+    white: () => art(
+      path('M-26 9Q-34 0 -25 -8Q-27 -20 -15 -20Q-9 -30 1 -24Q12 -31 18 -21Q30 -21 27 -8Q38 1 28 10Q29 22 16 22Q9 32 -2 25Q-15 32 -20 21Q-31 21 -26 9Z', ivory, hareLine, 3.3),
+      path('M-23 9Q-17 16 -12 12Q-9 22 1 18Q11 24 18 14Q24 16 28 9Q28 19 16 19Q9 29 -2 22Q-14 29 -18 18Q-25 19 -23 9Z', oat)
+    )
+  };
+
+  function hero() {
+    const cushion = 'M18 41Q12 24 21 19Q27 15 45 22C104 10 199 10 254 22Q276 13 283 20Q290 25 282 44C293 74 293 132 281 153Q289 173 282 180Q275 187 256 179C203 191 99 191 46 179Q26 188 18 179Q13 173 20 156C8 127 8 73 18 41Z';
+    return art(
+      move('translate(0 3)', path(cushion, '#cb8f84', '#986f67', 2.6)),
+      path(cushion, '#edb9a9', '#986f67', 2.6),
+      path('M23 37Q19 26 24 24Q29 22 44 29C104 17 198 16 256 29Q270 22 278 24Q282 27 275 44C287 80 286 125 275 155Q282 172 276 176Q272 177 255 172C198 186 96 184 46 173Q28 181 23 176Q20 173 26 157C15 125 15 74 24 43Z', '#f6ceba', '#dfaa9b', 1.8),
+      '<path d="M30 35Q38 39 47 35C111 23 198 23 251 34Q263 39 273 32M272 162Q264 166 252 164C189 177 105 177 49 165Q38 168 29 162" fill="none" stroke="#fff0ce" stroke-width="2" stroke-dasharray="4 6"/>',
+      line('M19 21Q26 30 36 35M282 22L270 35M19 178L32 165M281 179L270 167', '#b78077', 2.3),
+      // On the title cushion the plume can tuck all the way in against his paws.
+      oval(154, 131, 94, 24, '#deb19d'),
+      path('M82 84Q81 68 96 63Q99 49 114 50Q124 36 138 42Q152 30 166 39Q184 32 196 44Q214 40 221 55Q240 57 241 73Q255 85 247 99Q255 115 240 124Q238 140 221 142Q208 155 192 148Q177 158 162 149Q145 155 132 145Q114 150 103 136Q87 135 83 121Q69 108 79 97Q73 88 82 84Z', gold, cocoa, 3),
+      path('M93 70Q104 54 117 57Q125 44 139 49Q154 35 168 46Q181 39 193 49Q205 48 209 54Q198 50 191 55Q180 47 171 53Q159 45 149 53Q132 49 125 61Q113 56 106 67Z', apricot),
+      line('M153 111C159 102 172 97 182 100', '#c48651', 2.6),
+      line('M192 65Q198 60 204 67Q209 66 211 71M218 88Q223 92 225 87', '#c48651', 2.6),
+      path('M131 113Q121 114 112 121Q98 117 89 123Q79 123 75 130Q72 140 83 141Q91 145 104 140Q115 140 124 135Q134 134 141 127', apricot, cocoa, 2.8),
+      line('M80 135Q82 131 86 131M86 138Q89 133 93 133', honey, 2.1),
+      path('M109 65C130 62 149 85 144 104L137 116L131 112Q139 82 112 72Z', '#75aaa0', '#516e66', 2.5),
+      line('M122 70Q137 77 140 89', '#b1d0b7', 1.8),
+      path('M142 96C150 93 153 103 146 106C139 109 135 100 142 96Z', '#ffda7e', cocoa, 2),
+      move('translate(43 49) rotate(-19 52 51)', dogHead()),
+      path('M232 97C237 112 219 124 201 123Q186 125 176 118Q164 109 152 113Q140 106 129 114Q115 111 107 122Q120 120 123 126Q114 126 111 133Q123 132 129 138Q126 142 124 144Q134 145 140 141Q149 153 164 148Q178 158 192 151Q209 156 218 147Q233 146 237 133Q251 124 245 110', apricot, cocoa, 3),
+      path('M115 119Q121 113 130 118Q143 109 151 118Q160 114 170 120Q160 120 156 127Q147 122 140 129Q132 123 126 125Q124 120 115 119Z', cream),
+      line('M159 135Q165 140 172 134Q179 138 185 133M207 137Q216 138 220 130', '#cb8d55', 2.5)
+    );
+  }
+
+  return {
+    olly: { curled: ollyCurled, stretched: ollyStretched },
+    kitten: { curled: kittenCurled, stretched: kittenStretched },
+    bunny: { curled: bunnyCurled }, tuft, hero,
+    anchors: {
+      olly: {
+        curled: { head: [61, 68], collar: [66, 104], tail: [220, 34] },
+        stretched: { head: [55, 53], collar: [109, 33], tail: [478, 37] }
+      },
+      kitten: {
+        curled: { head: [56, 73], tail: [130, 119] },
+        stretched: { head: [49, 53], tail: [276, 22] }
+      },
+      bunny: { curled: { head: [97, 68], tail: [104, 172] } }
+    }
+  };
+})();
+/*ART-END*/
+const LEVELS_DATA = /*LEVELS-BEGIN*/{"animals":{"olly":{"name":"Olly","fur":"golden","defaultPose":"curled","poses":{"curled":{"cells":[[0,0,1,"head"],[0,1,2,"shoulder"],[1,1,2,"belly"],[2,1,1,"hips"],[2,0,1,"tail"]]},"stretched":{"cells":[[0,0,1,"head"],[1,0,2,"shoulder"],[2,0,2,"belly"],[3,0,1,"hips"],[4,0,1,"tail"]]}}},"kitten":{"name":"Kitten","fur":"gray","defaultPose":"curled","poses":{"curled":{"cells":[[0,0,1,"head"],[0,1,1,"body"],[1,1,1,"tail"]]},"stretched":{"cells":[[0,0,1,"head"],[1,0,1,"body"],[2,0,1,"tail"]]}}},"bunny":{"name":"Bunny","fur":"white","defaultPose":"curled","poses":{"curled":{"cells":[[0,0,1,"head"],[1,0,1,"head"],[0,1,1,"body"],[1,1,1,"body"]]}}}},"levels":[{"name":"Olly's Nap","goal":"Tuck Olly into the dent he left.","idea":"Turn Olly until his shape matches the dent, then slide him in.","done":"Olly napped here all afternoon.","callout":null,"cols":4,"rows":5,"depth":["0000","0210","0200","0110","0000"],"fur":[],"tray":["olly"],"poses":false,"solution":[{"id":"olly","pose":"curled","rot":1,"x":1,"y":1}]},{"name":"Side by Side","goal":"Olly and Bunny napped side by side. Who lay where?","idea":"A fur tuft shows who lay on that spot: golden is Olly, white is Bunny.","done":"Olly and Bunny shared the cushion.","callout":"fur","cols":6,"rows":4,"depth":["000000","012211","010111","000000"],"fur":[{"x":3,"y":2,"fur":"golden"},{"x":4,"y":1,"fur":"white"}],"tray":["olly","bunny"],"poses":false,"solution":[{"id":"olly","pose":"curled","rot":2,"x":1,"y":1},{"id":"bunny","pose":"curled","rot":0,"x":4,"y":1}]},{"name":"Shoulder Kitten","goal":"Olly napped here, but the dent is extra deep. Why?","idea":"Dents add up. Someone small slept on top of Olly.","done":"The kitten curled up on Olly’s shoulder.","callout":"stack","cols":5,"rows":5,"depth":["00000","01100","00300","02300","00000"],"fur":[{"x":2,"y":2,"fur":"gray"}],"tray":["olly","kitten"],"poses":false,"solution":[{"id":"olly","pose":"curled","rot":3,"x":1,"y":1},{"id":"kitten","pose":"curled","rot":3,"x":1,"y":2}]},{"name":"One of You Wasn't Here","goal":"Only two of these three napped here. Who?","idea":"Olly has two heavy 2-dot spots, but this dent has only one deep spot. Did he really nap here?","done":"Olly was out in the garden the whole time!","callout":"decoy","cols":6,"rows":5,"depth":["000000","011100","012100","000000","000000"],"fur":[{"x":3,"y":1,"fur":"gray"}],"tray":["olly","kitten","bunny"],"poses":false,"solution":[{"id":"bunny","pose":"curled","rot":0,"x":1,"y":1},{"id":"kitten","pose":"curled","rot":3,"x":2,"y":1}]},{"name":"Cuddle Pile","goal":"All three piled up for a nap. Rebuild the pile!","idea":"Somebody was stretched out long. Try the Curl/Stretch button.","done":"What a cozy cuddle pile.","callout":"poses","cols":7,"rows":4,"depth":["0000000","0123210","0112100","0000000"],"fur":[{"x":2,"y":2,"fur":"gray"},{"x":4,"y":2,"fur":"white"}],"tray":["olly","kitten","bunny"],"poses":true,"solution":[{"id":"olly","pose":"stretched","rot":0,"x":1,"y":1},{"id":"kitten","pose":"stretched","rot":0,"x":1,"y":2},{"id":"bunny","pose":"curled","rot":0,"x":3,"y":1}]}]}/*LEVELS-END*/;
+
+'use strict';
+const FOLDER = 'WhoSleptHere';
+const ANIMALS = LEVELS_DATA.animals;
+const LEVELS = LEVELS_DATA.levels;
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(FOLDER + '.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(FOLDER + '.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+};
+const FUR_NAME = { golden: 'Golden', gray: 'Gray', white: 'White' };
+const FUR_OWNER = { golden: 'Olly', gray: 'the kitten', white: 'Bunny' };
+const NAME = id => ANIMALS[id].name;
+const THE = id => id === 'kitten' ? 'the kitten' : NAME(id);
+const PRONOUN = id => id === 'olly' ? 'him' : id === 'bunny' ? 'her' : 'it';
+const POSE_LABEL = { curled: 'Curled', stretched: 'Stretched' };
+
+/* ---------------- footprints ---------------- */
+const fpCache = {};
+function fp(id, pose, rot) {
+  const key = id + '|' + pose + '|' + rot;
+  if (fpCache[key]) return fpCache[key];
+  let pts = ANIMALS[id].poses[pose].cells.map(c => ({ x: c[0], y: c[1], w: c[2], part: c[3] }));
+  for (let i = 0; i < rot; i++) {
+    const H = Math.max(...pts.map(q => q.y)) + 1;
+    pts = pts.map(q => ({ ...q, x: H - 1 - q.y, y: q.x }));
+  }
+  const W = Math.max(...pts.map(q => q.x)) + 1, H = Math.max(...pts.map(q => q.y)) + 1;
+  return (fpCache[key] = { cells: pts, W, H });
+}
+const poseNames = id => Object.keys(ANIMALS[id].poses);
+const shapeKey = (id, pose, rot) => fp(id, pose, rot).cells.map(c => `${c.x},${c.y},${c.w}`).sort().join(';');
+function cellsOf(a) { const f = fp(a.id, a.pose, a.rot); return f.cells.map(c => ({ x: c.x + a.x, y: c.y + a.y, w: c.w, part: c.part })); }
+const placeKey = a => cellsOf(a).map(c => `${c.x},${c.y},${c.w}`).sort().join(';');
+
+/* ---------------- state ---------------- */
+let LI = 0, L = null, OBS = [];
+let A = {};            // animal state by id: { id, pose, rot, x, y, on, z, ax, ay }
+let hist = [];
+let zc = 1;
+let solved = false, locked = false;
+let hintStage = 0;
+let SOLS = [];
+let unlocked = store.get('unlocked', 1);   // highest playable level (1-based)
+let beaten = store.get('beaten', []);
+let seen = store.get('seen', {});
+let muted = store.get('muted', false);
+
+/* ---------------- solver (same rules as tools/solver.mjs) ---------------- */
+function solveLevel(lv) {
+  const { cols, rows } = lv;
+  const depth = lv.depth.map(r => r.split('').map(Number));
+  const cands = lv.tray.map(id => {
+    const list = [null], seenK = new Set();
+    for (const pose of poseNames(id)) {
+      if (!lv.poses && pose !== ANIMALS[id].defaultPose) continue;
+      for (let r = 0; r < 4; r++) {
+        const f = fp(id, pose, r);
+        for (let y = 0; y + f.H <= rows; y++) for (let x = 0; x + f.W <= cols; x++) {
+          const cells = f.cells.map(q => ({ x: q.x + x, y: q.y + y, w: q.w }));
+          if (cells.some(c => depth[c.y][c.x] < c.w)) continue;
+          const k = pose + '|' + cells.map(c => `${c.x},${c.y},${c.w}`).sort().join(';');
+          if (seenK.has(k)) continue;
+          seenK.add(k);
+          list.push({ id, pose, rot: r, x, y, cells });
+        }
+      }
+    }
+    return list;
+  });
+  const sols = [], acc = depth.map(r => r.map(() => 0)), own = depth.map(r => r.map(() => []));
+  (function rec(i, chosen) {
+    if (sols.length > 50) return;
+    if (i === cands.length) {
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (acc[y][x] !== depth[y][x]) return;
+      for (const f of lv.fur) if (!own[f.y][f.x].some(id => ANIMALS[id].fur === f.fur)) return;
+      sols.push(chosen.filter(Boolean).map(c => ({ id: c.id, pose: c.pose, rot: c.rot, x: c.x, y: c.y })));
+      return;
+    }
+    for (const c of cands[i]) {
+      if (!c) { rec(i + 1, chosen.concat(null)); continue; }
+      if (c.cells.some(q => acc[q.y][q.x] + q.w > depth[q.y][q.x])) continue;
+      for (const q of c.cells) { acc[q.y][q.x] += q.w; own[q.y][q.x].push(c.id); }
+      rec(i + 1, chosen.concat(c));
+      for (const q of c.cells) { acc[q.y][q.x] -= q.w; own[q.y][q.x].pop(); }
+    }
+  })(0, []);
+  return sols;
+}
+
+/* ---------------- evaluation ---------------- */
+function predict(extra) {
+  const P = OBS.map(r => r.map(() => 0)), O = OBS.map(r => r.map(() => []));
+  for (const id in A) {
+    let a = A[id];
+    if (extra && extra.id === id) a = extra.a;
+    if (!a || !a.on) continue;
+    for (const c of cellsOf(a)) { P[c.y][c.x] += c.w; O[c.y][c.x].push({ id, w: c.w, part: c.part }); }
+  }
+  return { P, O };
+}
+function evaluate(extra) {
+  const { P, O } = predict(extra);
+  const heavy = [], missing = [], furBad = [];
+  let missingDots = 0, anyOn = false;
+  for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) {
+    const d = OBS[y][x], p = P[y][x];
+    if (p > 0) anyOn = true;
+    if (p > d) heavy.push({ x, y, d, p, owners: O[y][x] });
+    else if (p < d) { missing.push({ x, y, d, p }); missingDots += d - p; }
+  }
+  for (const f of L.fur) {
+    const owners = O[f.y][f.x];
+    if (!owners.some(o => ANIMALS[o.id].fur === f.fur)) furBad.push({ ...f, wrong: owners.map(o => o.id) });
+  }
+  return { P, O, heavy, missing, missingDots, furBad, anyOn, solved: !heavy.length && !missing.length && !furBad.length };
+}
+
+/* ---------------- layout + board ---------------- */
+const board = $('#board');
+let cs = 50, pad = 14, gridLeft = 0, gridTop = 0;
+const layers = {};
+function layout() {
+  if (!L) return;
+  const wrap = $('#boardWrap');
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  cs = Math.floor(Math.min(W / (L.cols + 0.6), H / (L.rows + 0.6), 74));
+  cs = Math.max(cs, 24);
+  pad = Math.round(cs * 0.3);
+  const bw = L.cols * cs + pad * 2, bh = L.rows * cs + pad * 2;
+  board.setAttribute('width', bw); board.setAttribute('height', bh);
+  board.setAttribute('viewBox', `0 0 ${bw} ${bh}`);
+  drawStatic();
+  for (const id in A) { const d = disp[id]; if (d) d.snap = true; }
+  renderAnimals();
+  renderOverlay();
+}
+function boardOrigin() { const r = board.getBoundingClientRect(); return { x: r.left + pad, y: r.top + pad, r }; }
+function cellCenterClient(x, y) { const o = boardOrigin(); return { x: o.x + (x + 0.5) * cs, y: o.y + (y + 0.5) * cs }; }
+function cellsCenterClient(cells) { const o = boardOrigin(); let sx = 0, sy = 0; for (const c of cells) { sx += c.x + 0.5; sy += c.y + 0.5; } return { x: o.x + sx / cells.length * cs, y: o.y + sy / cells.length * cs }; }
+
+// outline path of a set of cells, inset by `ins` px (handles concave corners)
+function regionPath(set, ins, ox = pad, oy = pad, s = cs) {
+  const has = (x, y) => set.has(x + ',' + y);
+  let d = '';
+  for (const k of set) {
+    const [x, y] = k.split(',').map(Number);
+    const X = ox + x * s, Y = oy + y * s;
+    const ext = (nx, ny, dx, dy) => has(nx, ny) ? (has(nx + dx, ny + dy) ? -ins : 0) : ins;
+    if (!has(x, y - 1)) { // top edge
+      const a = ext(x - 1, y, 0, -1), b = ext(x + 1, y, 0, -1);
+      d += `M${X + a} ${Y + ins}H${X + s - b}`;
+    }
+    if (!has(x, y + 1)) {
+      const a = ext(x - 1, y, 0, 1), b = ext(x + 1, y, 0, 1);
+      d += `M${X + a} ${Y + s - ins}H${X + s - b}`;
+    }
+    if (!has(x - 1, y)) {
+      const a = ext(x, y - 1, -1, 0), b = ext(x, y + 1, -1, 0);
+      d += `M${X + ins} ${Y + a}V${Y + s - b}`;
+    }
+    if (!has(x + 1, y)) {
+      const a = ext(x, y - 1, 1, 0), b = ext(x, y + 1, 1, 0);
+      d += `M${X + s - ins} ${Y + a}V${Y + s - b}`;
+    }
+  }
+  return d;
+}
+function regionFill(set, ins, ox = pad, oy = pad, s = cs) {
+  const has = (x, y) => set.has(x + ',' + y);
+  let d = '';
+  for (const k of set) {
+    const [x, y] = k.split(',').map(Number);
+    const l = has(x - 1, y) ? 0 : ins, r = has(x + 1, y) ? 0 : ins, t = has(x, y - 1) ? 0 : ins, b = has(x, y + 1) ? 0 : ins;
+    const X = ox + x * s + l - (l ? 0 : 0.5), Y = oy + y * s + t - (t ? 0 : 0.5);
+    d += `M${X} ${Y}h${s - l - r + (l ? 0 : 0.5) + (r ? 0 : 0.5)}v${s - t - b + (t ? 0 : 0.5) + (b ? 0 : 0.5)}h${-(s - l - r + (l ? 0 : 0.5) + (r ? 0 : 0.5))}z`;
+  }
+  return d;
+}
+
+function drawStatic() {
+  const bw = L.cols * cs + pad * 2, bh = L.rows * cs + pad * 2;
+  const maxD = Math.max(...OBS.flat());
+  let dents = '', rings = '';
+  for (let k = 1; k <= maxD; k++) {
+    const set = new Set();
+    OBS.forEach((r, y) => r.forEach((v, x) => { if (v >= k) set.add(x + ',' + y); }));
+    const ins = cs * (0.07 + 0.11 * (k - 1));
+    dents += `<path d="${regionFill(set, ins)}" fill="#a85f4f" fill-opacity="${k === 1 ? 0.27 : 0.2}"/>`;
+    rings += `<path d="${regionPath(set, ins)}" fill="none" stroke="#8d4c3f" stroke-opacity="${0.22 + 0.06 * k}" stroke-width="${Math.max(1, cs * 0.025)}" stroke-linecap="round" stroke-dasharray="${k === 1 ? 'none' : (cs * 0.06) + ' ' + (cs * 0.05)}"/>`;
+  }
+  let seams = '';
+  for (let x = 1; x < L.cols; x++) seams += `M${pad + x * cs} ${pad + 4}V${bh - pad - 4}`;
+  for (let y = 1; y < L.rows; y++) seams += `M${pad + 4} ${pad + y * cs}H${bw - pad - 4}`;
+  const blur = Math.max(1.5, cs * 0.07);
+  board.innerHTML = `
+  <defs>
+    <radialGradient id="cushG" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#fbdccd"/><stop offset=".75" stop-color="#f4c6b3"/><stop offset="1" stop-color="#eab19c"/></radialGradient>
+    <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0h6M0 3h6" stroke="#fff" stroke-opacity=".16" stroke-width="1"/><path d="M1.5 0v6M4.5 0v6" stroke="#b97060" stroke-opacity=".06" stroke-width="1"/></pattern>
+    <filter id="dentBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${blur}"/></filter>
+    <filter id="shadowBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${Math.max(2, cs * 0.09)}"/></filter>
+  </defs>
+  <rect x="1" y="3" width="${bw - 2}" height="${bh - 2}" rx="${pad * 1.4}" fill="#c98d78" opacity=".35"/>
+  <rect x="1" y="1" width="${bw - 2}" height="${bh - 2}" rx="${pad * 1.4}" fill="url(#cushG)"/>
+  <rect x="1" y="1" width="${bw - 2}" height="${bh - 2}" rx="${pad * 1.4}" fill="url(#weave)"/>
+  <rect x="${pad * 0.45}" y="${pad * 0.45}" width="${bw - pad * 0.9}" height="${bh - pad * 0.9}" rx="${pad}" fill="none" stroke="#e29c86" stroke-width="${pad * 0.42}"/>
+  <rect x="${pad * 0.45}" y="${pad * 0.45}" width="${bw - pad * 0.9}" height="${bh - pad * 0.9}" rx="${pad}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" stroke-dasharray="3 4"/>
+  <path d="${seams}" stroke="#b5705f" stroke-opacity=".2" stroke-width="1.2" stroke-dasharray="3 5" fill="none"/>
+  <g filter="url(#dentBlur)">${dents}</g>
+  <g>${rings}</g>
+  <g id="lGhost"></g><g id="lAnimals"></g><g id="lSnap"></g><g id="lOverlay" pointer-events="none"></g>`;
+  layers.ghost = board.querySelector('#lGhost');
+  layers.animals = board.querySelector('#lAnimals');
+  layers.snap = board.querySelector('#lSnap');
+  layers.overlay = board.querySelector('#lOverlay');
+  animEls = {};
+}
+
+/* ---------------- animal rendering ---------------- */
+let animEls = {};
+const disp = {};   // display/tween state per id: { cx, cy, ang, sc, tcx, tcy, tang, tsc }
+let uidN = 0;
+function artMarkup(id, pose) {
+  const [W0, H0] = [fp(id, pose, 0).W, fp(id, pose, 0).H];
+  const cells = fp(id, pose, 0).cells;
+  const set = new Set(cells.map(c => c.x + ',' + c.y));
+  const sh = regionFill(set, 14, 0, 0, 100);
+  const hit = regionFill(set, 0, 0, 0, 100);
+  return { W0, H0, html: `<g class="shadow" opacity=".2" filter="url(#shadowBlur)"><path d="${sh}" fill="#7a3f30" transform="translate(3 6)"/></g><g class="art">${WSH_ART[id][pose]({ uid: 'b' + (uidN++) })}</g><path class="hit" d="${hit}" fill="#000" fill-opacity="0"/>` };
+}
+function animTransform(d, W0, H0) {
+  return `translate(${d.cx.toFixed(2)} ${d.cy.toFixed(2)}) rotate(${d.ang.toFixed(2)}) scale(${(d.sc * cs / 100).toFixed(4)}) translate(${-W0 * 50} ${-H0 * 50})`;
+}
+function targetFor(a) {
+  const f = fp(a.id, a.pose, a.rot);
+  return { cx: pad + (a.x + f.W / 2) * cs, cy: pad + (a.y + f.H / 2) * cs };
+}
+function renderAnimals(kind) {
+  const ids = Object.keys(A).filter(id => A[id].on).sort((p, q) => A[p].z - A[q].z);
+  for (const id in animEls) if (!A[id] || !A[id].on) { animEls[id].remove(); delete animEls[id]; }
+  for (const id of ids) {
+    const a = A[id];
+    let el = animEls[id];
+    if (!el || el.dataset.apose !== a.pose) {
+      if (el) el.remove();
+      el = document.createElementNS(NS, 'g');
+      el.setAttribute('class', 'an');
+      el.dataset.aid = id; el.dataset.apose = a.pose;
+      const m = artMarkup(id, a.pose);
+      el.innerHTML = m.html; el._W0 = m.W0; el._H0 = m.H0;
+      animEls[id] = el;
+      if (disp[id] && !disp[id].fresh) disp[id].sc = 0.75; // pose pop
+    }
+    layers.animals.appendChild(el); // keeps z order
+    const t = targetFor(a);
+    let d = disp[id];
+    const want = a.rot * 90;
+    if (!d) d = disp[id] = { cx: t.cx, cy: t.cy, ang: want, sc: 1, tang: want };
+    if (d.fresh) { delete d.fresh; }
+    let tang = d.tang;
+    const diff = (((want - tang) % 360) + 360) % 360;
+    if (diff === 270) tang -= 90; else tang += diff;
+    d.tang = tang; d.tcx = t.cx; d.tcy = t.cy; d.tsc = 1;
+    if (d.snap) { d.cx = t.cx; d.cy = t.cy; d.ang = tang; d.sc = 1; d.snap = false; }
+    el.style.visibility = (drag && drag.active && drag.id === id) ? 'hidden' : '';
+    el.setAttribute('transform', animTransform(d, el._W0, el._H0));
+  }
+  kick();
+}
+let rafOn = false, lastT = 0;
+function kick() { if (!rafOn) { rafOn = true; lastT = performance.now(); requestAnimationFrame(tick); } }
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  const k = 1 - Math.exp(-dt * 16);
+  let busy = false;
+  for (const id in animEls) {
+    const d = disp[id]; if (!d) continue;
+    for (const [v, t] of [['cx', 'tcx'], ['cy', 'tcy'], ['ang', 'tang'], ['sc', 'tsc']]) {
+      const delta = d[t] - d[v];
+      if (Math.abs(delta) > 0.01) { d[v] += delta * (v === 'sc' ? 1 - Math.exp(-dt * 11) : k); busy = true; } else d[v] = d[t];
+    }
+    const el = animEls[id];
+    el.setAttribute('transform', animTransform(d, el._W0, el._H0));
+  }
+  if (busy) requestAnimationFrame(tick); else rafOn = false;
+}
+
+/* ---------------- overlay: depth dots + fur badges ---------------- */
+function renderOverlay(ev) {
+  ev = ev || evaluate(dragExtra());
+  const anyOn = ev.anyOn;
+  let s = '';
+  for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) {
+    const d = OBS[y][x], p = ev.P[y][x], n = Math.max(d, p);
+    if (!n) continue;
+    const big = n > 4;
+    const r = cs * (big ? 0.06 : 0.082), gap = r * (big ? 0.5 : 0.75);
+    const w = n * 2 * r + (n - 1) * gap + r * 1.8, h = r * 2 + r * 1.4;
+    const cx = pad + (x + 0.5) * cs, cy = pad + (y + 1) * cs - h / 2 - cs * 0.07;
+    const match = p === d && p > 0, heavy = p > d;
+    const stroke = heavy ? '#d9584c' : match ? '#5f9e55' : '#9b7b6a';
+    const fill = heavy ? '#fff1ee' : match ? '#eef8e9' : '#fffaf3';
+    s += `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}" fill-opacity="${p ? 0.95 : 0.82}" stroke="${stroke}" stroke-width="${match || heavy ? Math.max(1.5, cs * 0.035) : 1}"/>`;
+    for (let i = 0; i < n; i++) {
+      const dx = cx - w / 2 + r * 0.9 + r + i * (2 * r + gap);
+      if (i < Math.min(d, p)) s += `<circle cx="${dx}" cy="${cy}" r="${r}" fill="${match ? '#4f8a46' : '#7a5a48'}"/>`;
+      else if (p < d) s += `<circle cx="${dx}" cy="${cy}" r="${r * 0.82}" fill="#fff" stroke="#7a5a48" stroke-width="${Math.max(1.3, r * 0.38)}" ${anyOn ? 'class="needs"' : ''}/>`;
+      else { const q = r * 0.85; s += `<path d="M${dx - q} ${cy - q}L${dx + q} ${cy + q}M${dx + q} ${cy - q}L${dx - q} ${cy + q}" stroke="#d9584c" stroke-width="${Math.max(2, r * 0.6)}" stroke-linecap="round"/>`; }
+    }
+  }
+  for (const f of L.fur) {
+    const owners = ev.O[f.y][f.x];
+    const ok = owners.some(o => ANIMALS[o.id].fur === f.fur), wrong = false;
+    const R = cs * 0.2, cx = pad + f.x * cs + R + cs * 0.05, cy = pad + f.y * cs + R + cs * 0.05;
+    const ring = ok ? '#5f9e55' : wrong ? '#d9584c' : '#9b7b6a';
+    s += `<g>${!ok && anyOn ? `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#e2a64a" stroke-width="2"><animate attributeName="r" values="${R};${R * 1.45};${R}" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0;.9" dur="1.8s" repeatCount="indefinite"/></circle>` : ''}<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fffaf3" stroke="${ring}" stroke-width="${ok || wrong ? Math.max(2, cs * 0.04) : 1.4}"/><g transform="translate(${cx} ${cy}) scale(${R * 0.78 / 40})">${WSH_ART.tuft[f.fur]({})}</g>`;
+    if (ok) s += `<circle cx="${cx + R * 0.75}" cy="${cy + R * 0.75}" r="${R * 0.42}" fill="#5f9e55"/><path d="M${cx + R * 0.55} ${cy + R * 0.77}l${R * 0.16} ${R * 0.16} ${R * 0.28} -${R * 0.3}" stroke="#fff" stroke-width="${Math.max(1.5, R * 0.13)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (wrong) s += `<circle cx="${cx + R * 0.75}" cy="${cy + R * 0.75}" r="${R * 0.42}" fill="#d9584c"/><path d="M${cx + R * 0.6} ${cy + R * 0.6}l${R * 0.3} ${R * 0.3}M${cx + R * 0.9} ${cy + R * 0.6}l-${R * 0.3} ${R * 0.3}" stroke="#fff" stroke-width="${Math.max(1.5, R * 0.13)}" stroke-linecap="round"/>`;
+    s += `</g>`;
+  }
+  layers.overlay.innerHTML = s;
+}
+
+/* ---------------- tray ---------------- */
+function miniSVG(id, pose, m, opts = {}) {
+  const f = fp(id, pose, 0);
+  const w = f.W * m, h = f.H * m;
+  let pips = '';
+  if (opts.pips) for (const c of f.cells) {
+    const r = Math.max(1.8, m * 0.09), gap = r * 0.8, n = c.w;
+    const pw = n * 2 * r + (n - 1) * gap + r * 1.6, ph = r * 3.2;
+    const cx = (c.x + 0.5) * m, cy = (c.y + 1) * m - ph / 2 - m * 0.06;
+    pips += `<rect x="${cx - pw / 2}" y="${cy - ph / 2}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="#fffaf3" fill-opacity=".9"/>`;
+    for (let i = 0; i < n; i++) pips += `<circle cx="${cx - pw / 2 + r * 0.8 + r + i * (2 * r + gap)}" cy="${cy}" r="${r}" fill="#7a5a48"/>`;
+  }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible"><g transform="scale(${m / 100})">${WSH_ART[id][pose]({ uid: 'm' + (uidN++) })}</g>${pips}</svg>`;
+}
+function tuftSVG(fur, size) { return `<svg viewBox="-44 -44 88 88" width="${size}" height="${size}">${WSH_ART.tuft[fur]({})}</svg>`; }
+function renderTray() {
+  const tray = $('#tray');
+  const n = L.tray.length;
+  const slotW = (tray.clientWidth - 12 - (n - 1) * 6) / n;
+  tray.innerHTML = '';
+  for (const id of L.tray) {
+    const a = A[id];
+    const f = fp(id, a.pose, 0);
+    const m = Math.min(30, (slotW - 14) / f.W, 56 / f.H);
+    const slot = document.createElement('div');
+    slot.className = 'slot' + (a.on ? ' out' : '');
+    slot.dataset.slot = id;
+    slot.innerHTML = `<div class="art">${miniSVG(id, a.pose, m, { pips: true })}</div><div class="name">${tuftSVG(ANIMALS[id].fur, 16)}${NAME(id)}</div>`;
+    if (L.poses && poseNames(id).length > 1) {
+      const other = poseNames(id).find(p => p !== a.pose);
+      const b = document.createElement('button');
+      b.className = 'pose-btn'; b.dataset.pose = id;
+      b.setAttribute('aria-label', 'Switch pose');
+      b.innerHTML = `<span>${poseIcon(other)}${other === 'stretched' ? 'Stretch' : 'Curl'}</span>`;
+      slot.appendChild(b);
+    }
+    tray.appendChild(slot);
+  }
+}
+function poseIcon(p) {
+  return p === 'stretched'
+    ? '<svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 6h14M11 2.5 15 6l-4 3.5M5 2.5 1 6l4 3.5" fill="none" stroke="#6a55a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    : '<svg width="14" height="14" viewBox="0 0 14 14"><path d="M11.5 4.5A5 5 0 1 0 12 9" fill="none" stroke="#6a55a0" stroke-width="2" stroke-linecap="round"/><path d="M12.5 1.5v3.4H9" fill="none" stroke="#6a55a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
+/* ---------------- actions (UI and solve() share these) ---------------- */
+function snapshot() { return JSON.stringify({ A, zc }); }
+function setAnchor(a) { const f = fp(a.id, a.pose, a.rot); a.ax = a.x + f.W / 2; a.ay = a.y + f.H / 2; }
+function clampInto(a) {
+  const f = fp(a.id, a.pose, a.rot);
+  a.x = Math.max(0, Math.min(L.cols - f.W, a.x));
+  a.y = Math.max(0, Math.min(L.rows - f.H, a.y));
+}
+function act(kind, fn, info) {
+  if (solved || locked) return false;
+  const before = evaluate();
+  hist.push(snapshot());
+  fn();
+  afterChange(kind, before, info);
+  return true;
+}
+function placeAnimal(id, pose, rot, x, y) {
+  return act('place', () => {
+    const a = A[id];
+    a.pose = pose; a.rot = rot; a.x = x; a.y = y; a.on = true; a.z = ++zc;
+    clampInto(a); setAnchor(a);
+  }, { id });
+}
+function removeAnimal(id) { return act('remove', () => { const a = A[id]; a.on = false; a.rot = 0; delete disp[id]; }, { id }); }
+function rotateAnimal(id) {
+  return act('rotate', () => {
+    const a = A[id];
+    a.rot = (a.rot + 1) % 4;
+    const f = fp(a.id, a.pose, a.rot);
+    a.x = Math.round(a.ax - f.W / 2 + 1e-9); a.y = Math.round(a.ay - f.H / 2 + 1e-9);
+    clampInto(a);
+  }, { id });
+}
+function switchPose(id) {
+  return act('pose', () => {
+    const a = A[id];
+    const names = poseNames(id);
+    a.pose = names[(names.indexOf(a.pose) + 1) % names.length];
+    if (a.on) {
+      const f = fp(a.id, a.pose, a.rot);
+      a.x = Math.round(a.ax - f.W / 2 + 1e-9); a.y = Math.round(a.ay - f.H / 2 + 1e-9);
+      clampInto(a);
+    }
+  }, { id });
+}
+function restartLevel() {
+  if (!Object.values(A).some(a => a.on || a.pose !== ANIMALS[a.id].defaultPose)) return;
+  act('restart', () => { for (const id in A) { const a = A[id]; a.on = false; a.rot = 0; a.pose = ANIMALS[id].defaultPose; delete disp[id]; } });
+}
+function undo() {
+  if (!hist.length || solved || locked) return;
+  const s = JSON.parse(hist.pop());
+  for (const id in A) if (!s.A[id].on) delete disp[id];
+  A = s.A; zc = s.zc;
+  hideToast();
+  afterChange('undo');
+}
+
+function afterChange(kind, before, info) {
+  clearHintVisuals();
+  renderAnimals(kind);
+  const ev = evaluate();
+  renderOverlay(ev);
+  renderTray();
+  $('#undoBtn').disabled = !hist.length;
+  const sfx = { place: 'drop', remove: 'pick', rotate: 'turn', pose: 'pose', undo: 'undo', restart: 'undo' }[kind];
+  if (ev.solved) { win(); return; }
+  if (sfx) SFX[sfx]();
+  // gentle failure: explain new problems in one sentence, offer Undo
+  if (before && LI > 0 && (kind === 'place' || kind === 'rotate' || kind === 'pose')) {
+    const msg = problemSentence(ev, before, info && info.id);
+    if (msg) { showToast(msg, true); SFX.oops(); }
+  }
+  updateStatus(ev);
+}
+function problemSentence(ev, before, id) {
+  const beforeHeavy = new Set(before.heavy.map(h => h.x + ',' + h.y));
+  const newHeavy = ev.heavy.filter(h => !beforeHeavy.has(h.x + ',' + h.y));
+  if (newHeavy.length) {
+    const h = newHeavy.find(q => q.owners.some(o => o.id === id)) || newHeavy[0];
+    if (h.d === 0) return `No dent there, so nobody lay on that spot. Look for the red ×.`;
+    if (h.owners.length === 1) {
+      const o = h.owners[0];
+      return `Too heavy: ${THE(o.id)}'s ${o.part} presses ${o.w} dot${o.w > 1 ? 's' : ''} deep, but that dent is only ${h.d}.`;
+    }
+    return `Too heavy: piled up there they press ${h.p} dots deep, but that dent is only ${h.d}.`;
+  }
+  return null;
+}
+function updateStatus(ev) {
+  const st = $('#status');
+  st.className = '';
+  if (LI === 0 && !solved) { coach(ev); return; }
+  hideHand();
+  if (solved) { st.className = 'good'; st.innerHTML = 'Perfect fit! Every dent is explained.'; return; }
+  if (!ev.anyOn) { st.innerHTML = 'Drag an animal from the basket onto the cushion.'; return; }
+  const parts = [];
+  if (ev.heavy.length) parts.push(`<span class="pip heavy">×</span> Too heavy in ${ev.heavy.length} spot${ev.heavy.length > 1 ? 's' : ''}`);
+  if (ev.missingDots) parts.push(`<span class="pip hollow"></span> ${ev.missingDots} empty dent dot${ev.missingDots > 1 ? 's' : ''}`);
+  const fb = ev.furBad[0];
+  if (fb) parts.push(`${tuftSVG(fb.fur, 16)} ${FUR_NAME[fb.fur]} fur needs ${FUR_OWNER[fb.fur]}`);
+  st.className = ev.heavy.length ? 'warn' : '';
+  st.innerHTML = '<span>' + parts.join('<span class="sep"> · </span>') + '</span>';
+}
+
+/* ---------------- tutorial coach (level 1) ---------------- */
+let coachStep = '';
+function coach(ev) {
+  const st = $('#status');
+  st.className = 'coach';
+  const o = A.olly, sol = L.solution[0];
+  const tgt = { ...sol, id: 'olly' };
+  const tcells = cellsOf(tgt);
+  if (drag && drag.active) { hideHand(); return; }
+  if (!o.on) {
+    coachStep = 'drag';
+    st.innerHTML = '👉 Drag Olly from the basket onto the cushion.';
+    const s = slotCenter('olly'), t = boxCenterClient(tgt);
+    showHand('drag', s.x, s.y, t.x, t.y + dragLift());
+  } else if (shapeKey('olly', o.pose, o.rot) !== shapeKey('olly', sol.pose, sol.rot)) {
+    coachStep = 'turn';
+    st.innerHTML = '👆 Tap Olly to turn him until his shape matches the dent.';
+    const c = animalCenter('olly');
+    showHand('tap', c.x, c.y);
+  } else {
+    coachStep = 'slide';
+    st.innerHTML = '✨ Now drag Olly into the dent, so every ○ dot turns ●.';
+    showHand('drag', ...slidePath('olly', tgt));
+  }
+}
+function slotCenter(id) { const el = document.querySelector(`[data-slot="${id}"] .art`) || document.querySelector(`[data-slot="${id}"]`); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+function animalCenter(id) { return cellsCenterClient(cellsOf(A[id])); }
+function boxCenterClient(p) { const t = targetFor(p), r = board.getBoundingClientRect(); return { x: r.left + t.cx, y: r.top + t.cy }; }
+// finger path that slides animal `id` so its box lands on placement p (grab on the body, not in a gap)
+function slidePath(id, p) { const c = animalCenter(id), b0 = boxCenterClient(A[id]), b1 = boxCenterClient(p); return [c.x, c.y, c.x + b1.x - b0.x, c.y + b1.y - b0.y]; }
+function poseBtnCenter(id) { const el = document.querySelector(`[data-pose="${id}"] span`); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+
+/* ---------------- hand + toast ---------------- */
+const hand = $('#hand');
+let handTimer = 0;
+function showHand(mode, x, y, x2, y2) {
+  const set = (k, v) => hand.style.setProperty(k, v + 'px');
+  // fingertip is near (4, 4) in the hand box
+  set('--x', x - 4); set('--y', y - 2);
+  if (mode === 'drag') { set('--x2', x2 - 4); set('--y2', y2 - 2); }
+  const cls = mode;
+  if (hand.className !== cls || hand.dataset.k !== [x, y, x2, y2].map(Math.round).join()) {
+    hand.className = ''; void hand.offsetWidth; hand.className = cls;
+    hand.dataset.k = [x, y, x2, y2].map(Math.round).join();
+  }
+}
+function hideHand() { hand.className = ''; hand.dataset.k = ''; }
+let toastTimer = 0;
+function showToast(msg, withUndo, ms = 4200) {
+  const t = $('#toast');
+  t.querySelector('.msg').innerHTML = msg;
+  $('#toastUndo').classList.toggle('hidden', !withUndo);
+  t.classList.remove('off');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, ms);
+}
+function hideToast() { $('#toast').classList.add('off'); }
+
+/* ---------------- hints ---------------- */
+function bestSolution() {
+  let best = null, bestScore = -1;
+  for (const s of SOLS) {
+    let score = 0;
+    for (const p of s) { const a = A[p.id]; if (a.on && placeKey(a) === placeKey({ ...p })) score += 2; else if (a.on && a.pose === p.pose) score += 0.5; }
+    for (const id in A) if (A[id].on && !s.some(p => p.id === id)) score -= 1;
+    if (score > bestScore) { bestScore = score; best = s; }
+  }
+  return best;
+}
+function nextStep() {
+  const s = bestSolution();
+  if (!s) return null;
+  for (const id of L.tray) if (A[id].on && !s.some(p => p.id === id)) return { type: 'remove', id };
+  // bottom-most first: use designer order when it matches, else solver order
+  const order = L.solution.every(p => s.some(q => q.id === p.id)) ? L.solution.map(p => s.find(q => q.id === p.id)) : s;
+  for (const p of order) {
+    const a = A[p.id];
+    if (a.on && placeKey(a) === placeKey(p)) continue;
+    if (a.pose !== p.pose) return { type: 'pose', id: p.id, target: p };
+    if (!a.on) return { type: 'place', id: p.id, target: p };
+    if (shapeKey(p.id, a.pose, a.rot) !== shapeKey(p.id, p.pose, p.rot)) return { type: 'rotate', id: p.id, target: p };
+    return { type: 'move', id: p.id, target: p };
+  }
+  return null;
+}
+function showGhost(p) {
+  const cells = cellsOf(p);
+  const set = new Set(cells.map(c => c.x + ',' + c.y));
+  const f = fp(p.id, p.pose, 0);
+  const t = targetFor(p);
+  const tr = `translate(${t.cx} ${t.cy}) rotate(${p.rot * 90}) scale(${cs / 100}) translate(${-f.W * 50} ${-f.H * 50})`;
+  layers.ghost.innerHTML = `<g opacity=".38" transform="${tr}">${WSH_ART[p.id][p.pose]({ uid: 'g' + (uidN++) })}</g>
+    <path d="${regionPath(set, cs * 0.05)}" fill="none" stroke="#fff" stroke-width="${Math.max(3, cs * 0.07)}" stroke-linecap="round"/>
+    <path d="${regionPath(set, cs * 0.05)}" fill="none" stroke="#e2a64a" stroke-width="${Math.max(2, cs * 0.045)}" stroke-dasharray="${cs * 0.12} ${cs * 0.09}" stroke-linecap="round"><animate attributeName="stroke-dashoffset" from="0" to="${-cs * 0.42}" dur="1s" repeatCount="indefinite"/></path>`;
+}
+function clearHintVisuals() { if (layers.ghost) layers.ghost.innerHTML = ''; if (LI > 0) hideHand(); }
+function hint() {
+  if (solved || locked) return;
+  SFX.tap();
+  if (LI === 0) { showToast('Follow the hand: it shows what to do next.', false, 3000); return; }
+  if (hintStage === 0) {
+    hintStage = 1;
+    showToast('💡 ' + L.idea + ' Tap Hint again for a pointer.', false, 6500);
+    return;
+  }
+  const step = nextStep();
+  if (!step) { showToast('Everything looks right!', false); return; }
+  const n = THE(step.id), N = NAME(step.id);
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  if (step.type === 'remove') {
+    const c = animalCenter(step.id), s = slotCenter(step.id);
+    showHand('drag', c.x, c.y, s.x, s.y);
+    showToast(`💡 ${cap(n)} didn't nap here. Drag ${PRONOUN(step.id)} back to the basket.`, false, 6000);
+    return;
+  }
+  showGhost(step.target);
+  if (step.type === 'pose') {
+    const c = poseBtnCenter(step.id);
+    showHand('tap', c.x, c.y);
+    showToast(`💡 ${cap(n)} was ${step.target.pose === 'stretched' ? 'stretched out' : 'curled up'}. Tap ${N}'s ${step.target.pose === 'stretched' ? 'Stretch' : 'Curl'} button.`, false, 6000);
+  } else if (step.type === 'place') {
+    const s = slotCenter(step.id), t = boxCenterClient({ ...step.target, rot: 0 });
+    showHand('drag', s.x, s.y, t.x, t.y + dragLift());
+    showToast(`💡 Drag ${n} onto the glowing outline.`, false, 6000);
+  } else if (step.type === 'rotate') {
+    const c = animalCenter(step.id);
+    showHand('tap', c.x, c.y);
+    showToast(`💡 Tap ${n} to turn ${PRONOUN(step.id)} until ${PRONOUN(step.id) === 'it' ? 'it matches' : 'the shape matches'} the glowing outline.`, false, 6000);
+  } else {
+    showHand('drag', ...slidePath(step.id, step.target));
+    showToast(`💡 Slide ${n} into the glowing outline.`, false, 6000);
+  }
+}
+
+/* ---------------- dragging ---------------- */
+let drag = null;
+const dragLayer = $('#dragLayer');
+function dragLift() { return Math.round(Math.min(44, cs * 0.7)); }
+function dragExtra() {
+  if (!drag || !drag.active) return null;
+  if (!drag.snap) return { id: drag.id, a: null };
+  return { id: drag.id, a: { ...A[drag.id], on: true, x: drag.snap.x, y: drag.snap.y, rot: drag.rot } };
+}
+function onDown(e) {
+  if (locked || solved || drag) return;
+  audio();
+  const poseBtn = e.target.closest('[data-pose]');
+  if (poseBtn) return; // handled on click
+  const an = e.target.closest('[data-aid]');
+  const slot = e.target.closest('[data-slot]');
+  let id = null, from = null;
+  if (an && board.contains(an)) { id = an.dataset.aid; from = 'board'; }
+  else if (slot) { id = slot.dataset.slot; from = 'tray'; if (A[id].on) { flashSlotTip(id, true); return; } }
+  if (!id) return;
+  e.preventDefault();
+  drag = { id, from, pid: e.pointerId, sx: e.clientX, sy: e.clientY, t0: performance.now(), active: false, touch: e.pointerType !== 'mouse', snap: null };
+}
+function beginDrag(e) {
+  const a = A[drag.id];
+  drag.active = true;
+  drag.rot = drag.from === 'board' ? a.rot : 0;
+  drag.pose = a.pose;
+  const f = fp(drag.id, drag.pose, drag.rot);
+  const w = f.W * cs, h = f.H * cs;
+  if (drag.from === 'board') {
+    const o = boardOrigin();
+    drag.gx = drag.sx - (o.x + a.x * cs); drag.gy = drag.sy - (o.y + a.y * cs);
+  } else {
+    drag.gx = w / 2; drag.gy = h / 2 + dragLift();
+  }
+  const m = artMarkup(drag.id, drag.pose);
+  const g = document.createElementNS(NS, 'g');
+  g.innerHTML = m.html; g._W0 = m.W0; g._H0 = m.H0;
+  dragLayer.innerHTML = `<defs><filter id="shadowBlur2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>`;
+  g.querySelector('.shadow').setAttribute('filter', 'url(#shadowBlur2)');
+  g.querySelector('.shadow').setAttribute('opacity', '.3');
+  g.querySelector('.shadow path').setAttribute('transform', 'translate(8 16)');
+  dragLayer.appendChild(g);
+  drag.el = g; drag.w = w; drag.h = h;
+  if (drag.from === 'board' && animEls[drag.id]) animEls[drag.id].style.visibility = 'hidden';
+  hideHand(); hideToast(); clearHintVisuals();
+  SFX.pick();
+  moveDrag(e);
+}
+function moveDrag(e) {
+  const left = e.clientX - drag.gx, top = e.clientY - drag.gy;
+  const f = fp(drag.id, drag.pose, drag.rot);
+  drag.el.setAttribute('transform', `translate(${left + drag.w / 2} ${top + drag.h / 2}) rotate(${drag.rot * 90}) scale(${1.06 * cs / 100}) translate(${-drag.el._W0 * 50} ${-drag.el._H0 * 50})`);
+  const o = boardOrigin();
+  const cx = left + drag.w / 2, cy = top + drag.h / 2;
+  const inside = cx > o.r.left - cs * 0.3 && cx < o.r.right + cs * 0.3 && cy > o.r.top - cs * 0.3 && cy < o.r.bottom + cs * 0.3;
+  let snap = null;
+  if (inside) {
+    snap = { x: Math.round((left - o.x) / cs), y: Math.round((top - o.y) / cs) };
+    snap.x = Math.max(0, Math.min(L.cols - f.W, snap.x));
+    snap.y = Math.max(0, Math.min(L.rows - f.H, snap.y));
+  }
+  const key = snap ? snap.x + ',' + snap.y : '';
+  if (key !== drag.snapKey) {
+    drag.snapKey = key; drag.snap = snap;
+    if (snap) {
+      const set = new Set(f.cells.map(c => (c.x + snap.x) + ',' + (c.y + snap.y)));
+      layers.snap.innerHTML = `<path d="${regionFill(set, cs * 0.04)}" fill="#fff" fill-opacity=".22"/><path d="${regionPath(set, cs * 0.04)}" fill="none" stroke="#fff" stroke-width="${Math.max(2.5, cs * 0.06)}" stroke-linecap="round" stroke-dasharray="${cs * 0.14} ${cs * 0.1}"/>`;
+      SFX.tick();
+    } else layers.snap.innerHTML = '';
+    renderOverlay();
+  }
+}
+function onMove(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  e.preventDefault();
+  if (!drag.active) {
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 9) beginDrag(e);
+    return;
+  }
+  moveDrag(e);
+}
+function onUp(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag;
+  if (!d.active) {
+    drag = null;
+    if (e.type === 'pointercancel') return;
+    if (d.from === 'board') rotateAnimal(d.id);
+    else flashSlotTip(d.id);
+    return;
+  }
+  // drop
+  const a = A[d.id];
+  const o = boardOrigin();
+  dragLayer.innerHTML = '';
+  layers.snap.innerHTML = '';
+  drag = null;
+  if (d.snap && e.type !== 'pointercancel') {
+    // start the board animal's tween from where the sprite was
+    const f = fp(d.id, d.pose, d.rot);
+    const left = e.clientX - d.gx, top = e.clientY - d.gy;
+    disp[d.id] = { cx: left - o.r.left + f.W * cs / 2, cy: top - o.r.top + f.H * cs / 2, ang: d.rot * 90, tang: d.rot * 90, sc: 1.06, fresh: true };
+    const moved = !a.on || a.x !== d.snap.x || a.y !== d.snap.y || a.rot !== d.rot;
+    if (moved) placeAnimal(d.id, d.pose, d.rot, d.snap.x, d.snap.y);
+    else { renderAnimals(); renderOverlay(); updateStatus(evaluate()); }
+  } else if (d.from === 'board') {
+    removeAnimal(d.id);
+  } else {
+    renderOverlay(); updateStatus(evaluate());
+  }
+}
+function flashSlotTip(id, onBoard) {
+  const slot = document.querySelector(`[data-slot="${id}"]`);
+  if (slot) { slot.classList.remove('wiggle'); void slot.offsetWidth; slot.classList.add('wiggle'); }
+  if (LI === 0) return;
+  showToast(onBoard ? `${NAME(id)} is already on the cushion. Drag ${PRONOUN(id)} off the cushion to put ${PRONOUN(id)} back.` : `Drag ${THE(id)} onto the cushion. Tap ${PRONOUN(id)} there to turn.`, false, 3200);
+}
+
+/* ---------------- win ---------------- */
+function win() {
+  solved = true; locked = true;
+  hideHand(); hideToast();
+  const st = $('#status');
+  st.className = 'good'; st.innerHTML = 'Perfect fit! Every dent is explained. 💤';
+  if (!beaten.includes(LI + 1)) { beaten.push(LI + 1); store.set('beaten', beaten); }
+  unlocked = Math.max(unlocked, Math.min(LEVELS.length, LI + 2)); store.set('unlocked', unlocked);
+  renderDots();
+  // rewind payoff: each animal lifts and settles into its dent, bottom first
+  const ids = Object.keys(A).filter(id => A[id].on).sort((p, q) => A[p].z - A[q].z);
+  ids.forEach((id, i) => {
+    setTimeout(() => { const d = disp[id]; if (!d) return; d.sc = 1.14; d.tsc = 1; kick(); SFX.pomf(); puff(id); }, 120 + i * 260);
+  });
+  setTimeout(() => {
+    SFX.win();
+    layers.overlay.style.transition = 'opacity .5s ease'; layers.overlay.style.opacity = '0.0';
+    for (const id of ids) {
+      const el = animEls[id];
+      if (el) el.querySelector('.art').classList.add('breathe', id === 'olly' ? 'sigh' : id === 'kitten' ? 'knead' : 'x');
+      zzz(id);
+      if (id === 'olly') { SFX.sigh(); sighPuff(id); }
+    }
+    sparkles();
+  }, 200 + ids.length * 260);
+  setTimeout(() => { for (const id of ids) zzz(id, true); }, 1100 + ids.length * 260);
+  setTimeout(showWinCard, 1900 + ids.length * 260);
+}
+function headClient(id) {
+  const a = A[id], f0 = fp(id, a.pose, 0);
+  const anc = (WSH_ART.anchors && WSH_ART.anchors[id] && WSH_ART.anchors[id][a.pose] && WSH_ART.anchors[id][a.pose].head) || [50, 50];
+  const lx = (anc[0] - f0.W * 50) * cs / 100, ly = (anc[1] - f0.H * 50) * cs / 100;
+  const th = a.rot * Math.PI / 2;
+  const t = targetFor(a), br = board.getBoundingClientRect();
+  return { x: br.left + t.cx + lx * Math.cos(th) - ly * Math.sin(th), y: br.top + t.cy + lx * Math.sin(th) + ly * Math.cos(th) };
+}
+function fxPoint(p) { const r = $('#app').getBoundingClientRect(); return { x: p.x - r.left, y: p.y - r.top }; }
+function zzz(id, second) {
+  const p = fxPoint(headClient(id));
+  const z = document.createElement('div');
+  z.className = 'zzz'; z.textContent = second ? 'z' : 'Zz';
+  z.style.left = (p.x + 6) + 'px'; z.style.top = (p.y - 24) + 'px';
+  if (second) z.style.fontSize = '15px';
+  $('#fx').appendChild(z);
+  setTimeout(() => z.remove(), 2600);
+}
+function sighPuff(id) {
+  const p = fxPoint(headClient(id));
+  const z = document.createElement('div');
+  z.className = 'sighpuff'; z.textContent = '~';
+  z.style.left = (p.x - 18) + 'px'; z.style.top = (p.y - 10) + 'px';
+  $('#fx').appendChild(z);
+  setTimeout(() => z.remove(), 1700);
+}
+function puff(id) {
+  const c = fxPoint(animalCenter(id));
+  for (let i = 0; i < 5; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const ang = i / 5 * Math.PI * 2, r = cs * 0.9;
+    s.style.left = (c.x + Math.cos(ang) * r - 7) + 'px'; s.style.top = (c.y + Math.sin(ang) * r * 0.7 - 7) + 'px';
+    s.innerHTML = '<svg viewBox="0 0 14 14" width="14" height="14"><circle cx="7" cy="7" r="5" fill="#fff" opacity=".85"/></svg>';
+    $('#fx').appendChild(s);
+    setTimeout(() => s.remove(), 1300);
+  }
+}
+function sparkles() {
+  const br = board.getBoundingClientRect();
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const p = fxPoint({ x: br.left + Math.random() * br.width, y: br.top + Math.random() * br.height });
+    s.style.left = p.x + 'px'; s.style.top = p.y + 'px'; s.style.animationDelay = (Math.random() * 0.6) + 's';
+    s.innerHTML = `<svg viewBox="0 0 14 14" width="14" height="14"><path d="M7 0l1.8 5.2L14 7l-5.2 1.8L7 14l-1.8-5.2L0 7l5.2-1.8z" fill="${['#ffd966', '#f7a8b8', '#b9a6d9', '#a8d8b9'][i % 4]}"/></svg>`;
+    $('#fx').appendChild(s);
+    setTimeout(() => s.remove(), 2200);
+  }
+}
+function showWinCard() {
+  const last = LI === LEVELS.length - 1;
+  if (last) {
+    openModal(`<h2>All done, thank you for playing! 💛</h2>
+      <div class="diagram">${WSH_ART.hero({ uid: 'w' }) ? `<svg viewBox="0 0 300 200" width="220" height="147">${WSH_ART.hero({ uid: 'w' + (uidN++) })}</svg>` : ''}</div>
+      <p>${L.done} You solved every nap mystery.</p>
+      <p style="font-size:14px;color:#8a6f63">Replay any level:</p>
+      <div class="picker">${LEVELS.map((lv, i) => `<button data-go="${i + 1}" class="done">${i + 1}</button>`).join('')}</div>
+      <div class="row"><button class="btn-alt" data-act="home">Home</button></div>`);
+  } else {
+    openModal(`<h2>Level complete! ✨</h2>
+      <div class="diagram">${winDiagram()}</div>
+      <p>${L.done}</p>
+      <div class="row"><button class="btn-alt" data-act="replay">Replay</button><button class="btn-main" data-act="next">Next</button></div>`);
+  }
+}
+function winDiagram() {
+  const ids = Object.keys(A).filter(id => A[id].on);
+  return `<div style="display:flex;gap:10px;align-items:center;justify-content:center">${ids.map(id => miniSVG(id, A[id].pose, 24)).join('')}</div>`;
+}
+
+/* ---------------- modals, callouts, how-to ---------------- */
+let modalOnClose = null;
+function openModal(html, onClose) { $('#modalCard').innerHTML = html; $('#modal').classList.remove('hidden'); modalOnClose = onClose || null; }
+function closeModal() { $('#modal').classList.add('hidden'); const f = modalOnClose; modalOnClose = null; if (f) f(); }
+function howtoHTML() {
+  return `<ol>
+    <li><span class="num">1</span>${icoDrag()}<span><b>Drag</b> an animal from the basket onto the cushion.</span></li>
+    <li><span class="num">2</span>${icoTurn()}<span><b>Tap</b> it to turn it until it fits the dent.</span></li>
+    <li><span class="num">3</span>${icoDots()}<span><b>Fill every dent dot</b> and match each fur tuft to win.</span></li>
+  </ol>`;
+}
+function icoDrag() {
+  return `<svg class="ico" viewBox="0 0 50 40"><rect x="2" y="24" width="20" height="13" rx="4" fill="#e9c9a2" stroke="#cfa477" stroke-width="2"/><rect x="27" y="6" width="21" height="31" rx="7" fill="#f6cdbd" stroke="#e29c86" stroke-width="2"/><circle cx="12" cy="24" r="6" fill="#f2c27b" stroke="#c98a3f" stroke-width="2"/><path d="M15 17q8-12 18-6" fill="none" stroke="#e8896b" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 3"/><path d="M30 8l4 3.5-4.8 1.6" fill="none" stroke="#e8896b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function icoTurn() {
+  return `<svg class="ico" viewBox="0 0 50 40"><g transform="translate(13 9)"><rect x="0" y="0" width="8" height="8" rx="3" fill="#f2c27b" stroke="#c98a3f" stroke-width="1.6"/><rect x="0" y="8" width="8" height="8" rx="3" fill="#f2c27b" stroke="#c98a3f" stroke-width="1.6"/><rect x="8" y="8" width="8" height="8" rx="3" fill="#f2c27b" stroke="#c98a3f" stroke-width="1.6"/><rect x="16" y="8" width="8" height="8" rx="3" fill="#f2c27b" stroke="#c98a3f" stroke-width="1.6"/><rect x="16" y="0" width="8" height="8" rx="3" fill="#f2c27b" stroke="#c98a3f" stroke-width="1.6"/></g><path d="M8 30a18 14 0 0 0 34 0" fill="none" stroke="#e8896b" stroke-width="2.6" stroke-linecap="round"/><path d="M38 25l4.4 5.2-6.2 1.6" fill="none" stroke="#e8896b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function icoDots() {
+  return `<svg class="ico" viewBox="0 0 50 40"><rect x="1" y="12" width="30" height="16" rx="8" fill="#eef8e9" stroke="#5f9e55" stroke-width="2"/><circle cx="10" cy="20" r="4.2" fill="#4f8a46"/><circle cx="22" cy="20" r="4.2" fill="#4f8a46"/><g transform="translate(41 20) scale(.2)">${WSH_ART.tuft.golden({})}</g></svg>`;
+}
+function legendHTML() {
+  const pill = (inner, stroke, fill) => `<svg width="46" height="22" viewBox="0 0 46 22"><rect x="1" y="2" width="44" height="18" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>${inner}</svg>`;
+  return `<div class="legend">
+    <div>${pill('<circle cx="16" cy="11" r="4.3" fill="#fff" stroke="#7a5a48" stroke-width="1.8"/><circle cx="30" cy="11" r="4.3" fill="#fff" stroke="#7a5a48" stroke-width="1.8"/>', '#9b7b6a', '#fffaf3')}<span><b>Empty dots</b>: how deep the dent is. Nobody fills it yet.</span></div>
+    <div>${pill('<circle cx="16" cy="11" r="5" fill="#4f8a46"/><circle cx="30" cy="11" r="5" fill="#4f8a46"/>', '#5f9e55', '#eef8e9')}<span><b>Full dots</b>: an animal fits this spot exactly.</span></div>
+    <div>${pill('<circle cx="16" cy="11" r="5" fill="#7a5a48"/><path d="M26 7l8 8M34 7l-8 8" stroke="#d9584c" stroke-width="2.6" stroke-linecap="round"/>', '#d9584c', '#fff1ee')}<span><b>Red ×</b>: too heavy here. Nobody pressed that deep.</span></div>
+    <div><svg width="46" height="22" viewBox="0 0 46 22"><g transform="translate(23 11) scale(.24)">${WSH_ART.tuft.golden({})}</g></svg><span><b>Fur tuft</b>: the animal with that fur lay on this spot.</span></div>
+    <div><svg width="46" height="22" viewBox="0 0 46 22"><circle cx="16" cy="11" r="5" fill="#7a5a48"/><circle cx="30" cy="11" r="5" fill="#7a5a48"/></svg><span>Heavy parts (like Olly's middle) press <b>2 dots</b> deep. Stacked animals add up.</span></div>
+  </div>`;
+}
+function openHowto() {
+  SFX.tap();
+  openModal(`<h2>How to play</h2><div class="howto">${howtoHTML()}</div>${legendHTML()}<div class="row"><button class="btn-main" data-act="close">Got it</button></div>`);
+}
+const CALLOUTS = {
+  fur: () => `<h2>Fur clues</h2>
+    <div class="diagram">${calloutPair('golden', 'olly', 'curled')}${calloutPair('white', 'bunny', 'curled')}</div>
+    <p>A fur tuft means <b>that animal lay on that spot</b>. Cover each tuft with the right animal.</p>`,
+  stack: () => `<h2>Snuggling on top</h2>
+    <div class="diagram">${stackDiagram()}</div>
+    <p>Animals can sleep <b>on top of each other</b>. Their dents add up: Olly's 2 + the kitten's 1 = <b>3 dots</b>.</p>`,
+  decoy: () => `<h2>Someone wasn't here</h2>
+    <div class="diagram" style="gap:8px;align-items:center">${miniSVG('olly', 'curled', 22)}${miniSVG('kitten', 'curled', 22)}${miniSVG('bunny', 'curled', 22)}</div>
+    <p>Not everyone in the basket napped here. <b>Leave extra animals in the basket.</b></p>`,
+  poses: () => `<h2>Curl up or stretch out</h2>
+    <div class="diagram" style="gap:8px;align-items:center">${miniSVG('olly', 'curled', 22)}<svg width="30" height="20" viewBox="0 0 30 20"><path d="M3 10h24M21 4l6 6-6 6M9 4l-6 6 6 6" fill="none" stroke="#6a55a0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${miniSVG('olly', 'stretched', 18)}</div>
+    <p>Olly and the kitten can sleep <b>curled up</b> or <b>stretched out</b>. Tap the <b>Stretch / Curl</b> button on their basket card.</p>`,
+};
+function calloutPair(fur, id, pose) {
+  return `<div style="display:flex;align-items:center;gap:4px;margin:0 6px">${tuftSVG(fur, 30)}<svg width="18" height="14" viewBox="0 0 18 14"><path d="M2 7h12M10 3l4 4-4 4" fill="none" stroke="#8a6f63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${miniSVG(id, pose, 20)}</div>`;
+}
+function stackDiagram() {
+  const m = 34;
+  const ol = fp('olly', 'curled', 0), kt = fp('kitten', 'curled', 0);
+  let pips = '';
+  const dep = { '0,0': 2, '0,1': 3, '1,1': 3, '2,1': 1, '2,0': 1 };
+  for (const k in dep) {
+    const [x, y] = k.split(',').map(Number), n = dep[k];
+    const r = 3.2, gap = 2.2, pw = n * 2 * r + (n - 1) * gap + 5, ph = 10;
+    const cx = (x + 0.5) * m, cy = (y + 1) * m - 8;
+    pips += `<rect x="${cx - pw / 2}" y="${cy - ph / 2}" width="${pw}" height="${ph}" rx="5" fill="#eef8e9" stroke="#5f9e55"/>`;
+    for (let i = 0; i < n; i++) pips += `<circle cx="${cx - pw / 2 + 2.5 + r + i * (2 * r + gap)}" cy="${cy}" r="${r}" fill="#4f8a46"/>`;
+  }
+  return `<svg width="${3 * m}" height="${2 * m}" viewBox="0 0 ${3 * m} ${2 * m}" style="overflow:visible"><g transform="scale(${m / 100})">${WSH_ART.olly.curled({ uid: 'c1' })}<g>${WSH_ART.kitten.curled({ uid: 'c2' })}</g></g>${pips}</svg>`;
+}
+function maybeCallout(then) {
+  const key = L.callout;
+  if (!key || seen[key]) { then(); return; }
+  seen[key] = true; store.set('seen', seen);
+  openModal(`${CALLOUTS[key]()}<div class="row"><button class="btn-main" data-act="close">Got it</button></div>`, then);
+}
+
+/* ---------------- level flow ---------------- */
+function loadLevel(n) {
+  n = Math.max(1, Math.min(LEVELS.length, n | 0 || 1));
+  LI = n - 1; L = LEVELS[LI];
+  OBS = L.depth.map(r => r.split('').map(Number));
+  A = {}; zc = 1; hist = []; solved = false; locked = false; hintStage = 0;
+  for (const k in disp) delete disp[k];
+  for (const id of L.tray) A[id] = { id, pose: ANIMALS[id].defaultPose, rot: 0, x: 0, y: 0, on: false, z: 0, ax: 0, ay: 0 };
+  SOLS = solveLevel(L);
+  $('#start').classList.add('hidden'); $('#game').classList.remove('hidden');
+  closeModalSilently();
+  $('#fx').innerHTML = '';
+  $('#goalName').textContent = `${L.name}`;
+  $('#goalText').textContent = L.goal;
+  $('#lvlLabel').textContent = `Level ${n} of ${LEVELS.length}`;
+  renderDots();
+  hideToast(); hideHand();
+  renderTray();
+  layout();
+  if (layers.overlay) { layers.overlay.style.transition = ''; layers.overlay.style.opacity = ''; }
+  $('#undoBtn').disabled = true;
+  updateStatus(evaluate());
+  maybeCallout(() => { if (L.callout === 'poses') pointAtPose(); else updateStatus(evaluate()); });
+  try { history.replaceState(null, '', location.pathname + (location.search.includes('level=') ? `?level=${n}` : '')); } catch (e) { /* file:// */ }
+}
+function pointAtPose() {
+  const id = L.tray.find(i => poseNames(i).length > 1);
+  if (!id) return;
+  const c = poseBtnCenter(id);
+  showHand('tap', c.x, c.y);
+  setTimeout(() => { if (hand.className === 'tap' && !solved) hideHand(); }, 4000);
+}
+function closeModalSilently() { $('#modal').classList.add('hidden'); modalOnClose = null; }
+function renderDots() {
+  $('#dots').innerHTML = LEVELS.map((_, i) => `<i class="${i === LI ? 'cur' : beaten.includes(i + 1) ? 'done' : ''}"></i>`).join('');
+}
+function showStart() {
+  closeModalSilently(); hideHand(); hideToast();
+  $('#game').classList.add('hidden'); $('#start').classList.remove('hidden');
+  $('#hero').innerHTML = `<svg viewBox="0 0 300 200">${WSH_ART.hero({ uid: 'h' })}</svg>`;
+  $('#howtoStart').innerHTML = `<h2>How to play</h2>${howtoHTML()}`;
+  const pk = $('#startPicker');
+  if (beaten.length) {
+    pk.classList.remove('hidden');
+    pk.innerHTML = `<span>Levels:</span>` + LEVELS.map((lv, i) => `<button data-go="${i + 1}" class="${beaten.includes(i + 1) ? 'done' : ''}" ${i + 1 > unlocked ? 'disabled' : ''}>${i + 1}</button>`).join('');
+  } else pk.classList.add('hidden');
+  $('#playBtn').textContent = beaten.length ? (unlocked > beaten.length ? `Play level ${Math.min(unlocked, LEVELS.length)}` : 'Play') : 'Play';
+}
+
+/* ---------------- audio ---------------- */
+let AC = null;
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+function tone(freq, dur, type = 'sine', vol = 0.12, when = 0, slideTo = 0) {
+  if (muted || !AC) return;
+  const t = AC.currentTime + when;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(AC.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur, vol, f1, f2) {
+  if (muted || !AC) return;
+  const t = AC.currentTime, n = Math.floor(AC.sampleRate * dur);
+  const buf = AC.createBuffer(1, n, AC.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const flt = AC.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.setValueAtTime(f1, t); flt.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(flt).connect(g).connect(AC.destination); src.start(t); src.stop(t + dur + 0.05);
+}
+const SFX = {
+  pick: () => tone(520, 0.12, 'sine', 0.07, 0, 780),
+  drop: () => { tone(200, 0.2, 'sine', 0.16, 0, 95); tone(620, 0.08, 'sine', 0.03, 0.02, 500); },
+  turn: () => tone(660, 0.09, 'triangle', 0.05, 0, 900),
+  pose: () => { tone(380, 0.1, 'sine', 0.08, 0, 700); tone(700, 0.12, 'sine', 0.06, 0.08, 520); },
+  undo: () => tone(520, 0.12, 'sine', 0.06, 0, 340),
+  oops: () => { tone(300, 0.14, 'triangle', 0.05, 0.05, 240); tone(250, 0.18, 'triangle', 0.045, 0.16, 200); },
+  pomf: () => tone(170, 0.24, 'sine', 0.15, 0, 80),
+  tick: () => tone(900, 0.03, 'sine', 0.018),
+  tap: () => tone(760, 0.05, 'sine', 0.035),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.55, 'sine', 0.08, i * 0.11)),
+  sigh: () => noise(0.9, 0.05, 900, 300),
+};
+function renderMute() {
+  $('#muteBtn').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#e8896b" stroke="#c96e52" stroke-width="1.5" stroke-linejoin="round"/>${muted ? '<path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="#c96e52" stroke-width="2" stroke-linecap="round"/>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#c96e52" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+}
+
+/* ---------------- wiring ---------------- */
+document.addEventListener('pointerdown', onDown, { passive: false });
+window.addEventListener('pointermove', onMove, { passive: false });
+window.addEventListener('pointerup', onUp);
+window.addEventListener('pointercancel', onUp);
+document.addEventListener('click', e => {
+  const pb = e.target.closest('[data-pose]');
+  if (pb && !locked && !solved) { audio(); switchPose(pb.dataset.pose); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { audio(); loadLevel(+go.dataset.go); return; }
+  const actEl = e.target.closest('[data-act]');
+  if (actEl) {
+    const k = actEl.dataset.act;
+    if (k === 'close') closeModal();
+    else if (k === 'next') loadLevel(LI + 2);
+    else if (k === 'replay') loadLevel(LI + 1);
+    else if (k === 'home') showStart();
+  }
+});
+$('#playBtn').addEventListener('click', () => { audio(); loadLevel(beaten.length ? Math.min(unlocked, LEVELS.length) : 1); });
+$('#undoBtn').addEventListener('click', () => { audio(); undo(); });
+$('#toastUndo').addEventListener('click', () => { audio(); undo(); });
+$('#restartBtn').addEventListener('click', () => { audio(); restartLevel(); });
+$('#hintBtn').addEventListener('click', () => { audio(); hint(); });
+$('#helpBtn').addEventListener('click', () => { audio(); openHowto(); });
+$('#homeBtn').addEventListener('click', () => { audio(); showStart(); });
+$('#muteBtn').addEventListener('click', () => { muted = !muted; store.set('muted', muted); renderMute(); audio(); SFX.tap(); });
+['gesturestart', 'gesturechange', 'dblclick'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (!e.target.closest('#modal .card')) e.preventDefault(); }, { passive: false });
+let resizeT = 0;
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (L && !$('#game').classList.contains('hidden')) { layout(); renderTray(); updateStatus(evaluate()); } }, 60); });
+
+/* ---------------- test hook ---------------- */
+window.game = {
+  get level() { return LI + 1; },
+  get state() {
+    const ev = L ? evaluate() : null;
+    return { level: LI + 1, animals: JSON.parse(JSON.stringify(A)), solved, locked, coachStep, heavy: ev && ev.heavy.length, missingDots: ev && ev.missingDots, furBad: ev && ev.furBad.length, history: hist.length, cell: cs };
+  },
+  loadLevel(n) { loadLevel(n); },
+  solutions(n) { return solveLevel(LEVELS[(n || LI + 1) - 1]); },
+  solve() {
+    // applies the designer solution through the same actions the UI uses
+    for (const id of L.tray) if (A[id].on && !L.solution.some(p => p.id === id)) removeAnimal(id);
+    for (const p of L.solution) {
+      const a = A[p.id];
+      if (a.on && placeKey(a) === placeKey(p) && a.pose === p.pose) continue;
+      placeAnimal(p.id, p.pose, p.rot, p.x, p.y);
+    }
+    return solved;
+  },
+  cellCenter(x, y) { return cellCenterClient(x, y); },
+  animalCenter(id) { return animalCenter(id); },
+  slotCenter(id) { return slotCenter(id); },
+  target(id) { const p = L.solution.find(q => q.id === id); return p && cellsCenterClient(cellsOf(p)); },
+  targetBox(id) { const p = L.solution.find(q => q.id === id); return p && boxCenterClient(p); },
+  slidePath(id) { const p = L.solution.find(q => q.id === id); return slidePath(id, p); },
+  levels: LEVELS,
+  dragLift() { return dragLift(); },
+  footprint(id, pose, rot) { return fp(id, pose, rot); },
+};
+
+renderMute();
+const qLevel = new URLSearchParams(location.search).get('level');
+if (qLevel) loadLevel(+qLevel); else showStart();
+</script>
+</body>
+</html>
