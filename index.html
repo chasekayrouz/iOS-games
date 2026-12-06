@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf1e6" />
+  <title>Cozy puzzle prototypes</title>
+  <meta name="description" content="Four quick prototypes of cozy puzzle games. Try them all and pick a favorite." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='24' fill='%23f6b6a0'/%3E%3Ccircle cx='14' cy='14' r='9' fill='%23f6b6a0'/%3E%3Ccircle cx='50' cy='14' r='9' fill='%23f6b6a0'/%3E%3Ccircle cx='24' cy='32' r='3.5' fill='%234a3b36'/%3E%3Ccircle cx='40' cy='32' r='3.5' fill='%234a3b36'/%3E%3Cellipse cx='32' cy='41' rx='5' ry='3.5' fill='%234a3b36'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #fbf1e6; --ink: #4a3b36; --soft: #8a7469; --card: #fffaf4;
+      font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body {
+      min-height: 100dvh;
+      padding: calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 15% 8%, #ffe3d3 0 18%, transparent 40%),
+        radial-gradient(circle at 90% 30%, #e3f0e2 0 14%, transparent 38%),
+        radial-gradient(circle at 20% 90%, #e6e4f7 0 16%, transparent 40%),
+        var(--bg);
+    }
+    main { max-width: 440px; margin: 0 auto; }
+    h1 { font-size: 30px; line-height: 1.1; margin: 4px 0 6px; letter-spacing: -0.01em; }
+    .lead { color: var(--soft); font-size: 17px; line-height: 1.4; margin: 0 0 22px; }
+    .games { display: grid; gap: 14px; }
+    a.game {
+      display: grid; grid-template-columns: 64px 1fr 20px; align-items: center; gap: 14px;
+      padding: 16px; border-radius: 22px; background: var(--card); color: inherit; text-decoration: none;
+      box-shadow: 0 2px 0 rgba(74, 59, 54, 0.06), 0 10px 26px rgba(74, 59, 54, 0.08);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    a.game:active { transform: scale(0.98); }
+    @media (hover: hover) { a.game:hover { transform: translateY(-2px); box-shadow: 0 2px 0 rgba(74,59,54,.06), 0 14px 30px rgba(74,59,54,.12); } }
+    .ico { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; font-size: 34px; }
+    .game h2 { margin: 0 0 3px; font-size: 19px; }
+    .game p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.35; }
+    .chev { color: #c9b4a7; font-size: 22px; font-weight: 700; }
+    footer { margin-top: 22px; color: var(--soft); font-size: 14px; text-align: center; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cozy puzzle prototypes</h1>
+    <p class="lead">Four quick game ideas. Play a few levels of each, then pick your favorites.</p>
+    <nav class="games">
+      <a class="game" href="LittleMoreFluff/">
+        <span class="ico" style="background:#fde2d6">🧸</span>
+        <span><h2>A Little More Fluff</h2><p>Push stuffing through the seams to fix a sleepy plush's pose.</p></span>
+        <span class="chev">›</span>
+      </a>
+      <a class="game" href="LendMeAMoment/">
+        <span class="ico" style="background:#fdf0c9">🥐</span>
+        <span><h2>Lend Me a Moment</h2><p>Hand one villager's yawn to another so the whole morning lines up.</p></span>
+        <span class="chev">›</span>
+      </a>
+      <a class="game" href="WhoSleptHere/">
+        <span class="ico" style="background:#e3eefa">🛋️</span>
+        <span><h2>Who Slept Here?</h2><p>Read the dents and fur in the cushion to rebuild the cuddle pile.</p></span>
+        <span class="chev">›</span>
+      </a>
+      <a class="game" href="LastPullPress/">
+        <span class="ico" style="background:#e4f1e1">🍋</span>
+        <span><h2>Last Pull Press</h2><p>Carve one block between inks to print the perfect card.</p></span>
+        <span class="chev">›</span>
+      </a>
+    </nav>
+    <footer>Early prototypes, best on a phone held upright.</footer>
+  </main>
+</body>
+</html>
