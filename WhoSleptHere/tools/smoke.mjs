@@ -181,11 +181,21 @@ for (let n = 2; n <= N; n++) {
     ok(!a.on, 'restart clears the cushion');
   }
   if (n === 5) {
-    // pose switch through the real button
+    // pose switch through the real button, then place and turn a 5-long Olly on a 4-row cushion
     await tapSel(page, '[data-pose="olly"] span');
     const p = await page.evaluate(() => game.state.animals.olly.pose);
     ok(p === 'stretched', 'pose button switches Olly to stretched');
-    await tapSel(page, '#undoBtn');
+    const s = await page.evaluate(() => game.slotCenter('olly'));
+    const lift = await page.evaluate(() => game.dragLift());
+    const t = await page.evaluate(() => game.cellCenter(3, 1));
+    await touchDrag(page, s.x, s.y, t.x, t.y + lift);
+    const c = await page.evaluate(() => game.animalCenter('olly'));
+    await tap(page, c.x, c.y);
+    const a = await page.evaluate(() => game.state.animals.olly);
+    const f = await page.evaluate(a => game.footprint(a.id, a.pose, a.rot), a);
+    ok(a.on && a.rot === 2 && a.y >= 0 && a.y + f.H <= 4, `turning stretched Olly skips the upright turn that would not fit (rot ${a.rot})`);
+    await tapSel(page, '#restartBtn');
+    ok(await page.evaluate(() => !game.state.animals.olly.on), 'restart still works after turning');
   }
   const solvedNow = await page.evaluate(() => game.solve());
   ok(solvedNow, `game.solve() solves level ${n}`);
@@ -193,6 +203,18 @@ for (let n = 2; n <= N; n++) {
   ok(n === N ? /All done, thank you for playing/.test(txt) && /Replay any level/.test(txt) : /Level complete/.test(txt), `level ${n} ${n === N ? 'final' : 'win'} card`);
   await page.screenshot({ path: OUT + `0${n}-level${n}-win.png` });
 }
+
+// a celebration must not leak into the next level
+await page.evaluate(() => game.loadLevel(1));
+await sleep(200);
+await page.evaluate(() => game.solve());
+await sleep(150);
+await tapSel(page, '#homeBtn');
+await page.evaluate(() => game.loadLevel(2));
+await sleep(3500);
+await dismissCallout(page);
+const leak = await page.evaluate(() => ({ modal: document.querySelector('#modal').classList.contains('hidden') ? '' : document.querySelector('#modal').innerText, solved: game.state.solved, level: game.level }));
+ok(leak.level === 2 && !leak.solved && !/Level complete/.test(leak.modal), 'leaving mid-celebration does not complete the next level');
 
 // progress + start-screen picker
 await page.goto(url(), { waitUntil: 'load' });

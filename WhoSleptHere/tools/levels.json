@@ -242,8 +242,8 @@
    ]
   },
   {
-   "name": "Shoulder Kitten",
-   "goal": "Olly napped here, but the dent is extra deep. Why?",
+   "name": "The Extra-Deep Dent",
+   "goal": "Olly napped here, but some spots are extra deep. Why?",
    "idea": "Dents add up. Someone small slept on top of Olly.",
    "done": "The kitten curled up on Olly’s shoulder.",
    "callout": "stack",
@@ -341,17 +341,17 @@
    "depth": [
     "0000000",
     "0123210",
-    "0112100",
+    "0012110",
     "0000000"
    ],
    "fur": [
     {
-     "x": 2,
+     "x": 4,
      "y": 2,
      "fur": "gray"
     },
     {
-     "x": 4,
+     "x": 2,
      "y": 2,
      "fur": "white"
     }
@@ -366,7 +366,7 @@
     {
      "id": "olly",
      "pose": "stretched",
-     "rot": 0,
+     "rot": 2,
      "x": 1,
      "y": 1
     },
@@ -374,14 +374,14 @@
      "id": "kitten",
      "pose": "stretched",
      "rot": 0,
-     "x": 1,
+     "x": 3,
      "y": 2
     },
     {
      "id": "bunny",
      "pose": "curled",
      "rot": 0,
-     "x": 3,
+     "x": 2,
      "y": 1
     }
    ]
