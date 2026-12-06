@@ -106,21 +106,47 @@ Four agents work in this same checkout at the same time, one per game folder.
 - `<Folder>/README.md`: one-paragraph pitch, how to play, level list, how to
   run the smoke test.
 
-## Cross-check with the other model
+## Use Astra liberally, at xhigh
 
-Claude and Astra work together and check each other's work. Once your
-prototype passes its smoke test, get one independent review from the other
-model with `delegate_task` (call `orchestrator_capabilities` first):
+The user wants every thread to use Astra **liberally**, always at **xhigh**
+reasoning, throughout the build, not just once at the end. Call
+`orchestrator_capabilities` once, then use `delegate_task` with:
 
-- If you are Claude: target `{providerInstanceId: "codex", model: "gpt-6.2-astra"}`.
-- If you are Astra (Codex): target `{providerInstanceId: "claudeAgent", model: "claude-opus-5-5"}`.
+```json
+{"providerInstanceId": "codex", "model": "gpt-6.2-astra", "options": {"reasoningEffort": "xhigh"}}
+```
 
-Give the reviewer your folder path, `DESIGN.md`, this spec's path, and how to
-run the smoke test. Ask it to play every level at 390x844 and report (not
-fix, and not commit) problems in: instruction clarity for a first-time player,
-puzzle solvability and unintended shortcuts, touch and layout bugs at 390x844
-/ 375x667 / 320x568, and anything that makes the core idea feel less fun. Fix
-the findings you agree with yourself, then rerun the smoke test.
+This applies to Claude threads and to Astra threads, which should spawn Astra
+sub-agents for parallel work and independent checks. Good uses (run
+independent ones in parallel):
+
+- **Level design:** have Astra propose or critique level layouts and confirm
+  each level's "aha" is real, with no shortcut that skips it.
+- **Independent verification:** have Astra write its own solver or verifier
+  for your levels under `<Folder>/tools/` to cross-check yours.
+- **Implementation chunks:** hand Astra well-scoped pieces (character art,
+  an animation, a level, the tutorial script). Only one agent edits a given
+  file at a time: give a delegate its own file to produce, or pause your own
+  edits to that file until it finishes.
+- **Playtest reviews, at least two rounds:** one after the first playable
+  build and one after fixes. Each review is a **new** `delegate_task`. Ask it
+  to play every level at 390x844 and report (not fix) problems in:
+  - instruction clarity for a first-time player
+  - solvability and unintended shortcuts
+  - touch and layout bugs at 390x844, 375x667 and 320x568
+  - anything that makes the core idea feel less fun
+
+Give each delegate:
+- your folder path
+- `DESIGN.md` and this spec's path
+- how to run the smoke test
+- the shared-checkout git rules
+
+Delegates never commit or push; your thread owns commits. Fix the findings you
+agree with, then rerun the smoke test.
+
+Astra threads also get one independent review from Claude at the end:
+`{"providerInstanceId": "claudeAgent", "model": "claude-opus-5-5"}`.
 
 ## Publishing (after the review fixes)
 
