@@ -8,13 +8,14 @@ import * as reader from './model/reader.js';
 // - colorNames: neutral gem names for the UI (the palette's own names would
 //   give the picture away, e.g. "pink tongue").
 // - secret: surface voxels spelling a hidden word, here the name lettered on
-//   the cushion (dark voxels in the cushion's height). They are puzzle slots
-//   that start filled with `disguise`-colored gems and open up a few scattered
-//   spots at a time, so the name stays unreadable until most of it is placed.
+//   the cushion. They wear the cushion color until the victory sweep.
 export const levels = [
   {
     ...dog,
-    defaultGems: 250,
+    defaultGems: 800,
+    maxGems: 800,
+    patchColors: dog.palette.map((_, i) => i),
+    openingColors: [2, 3, 4, 5, 7], // ear shading, eyes, nose, tongue, toy
     title: 'Olly',
     winTitle: 'Good pup, Olly!',
     icon: '🐾',
@@ -26,6 +27,7 @@ export const levels = [
   },
   {
     ...reader,
+    theme: 'reading-room',
     defaultGems: 2380,
     title: 'Mia',
     winTitle: 'One more chapter, Mia!',

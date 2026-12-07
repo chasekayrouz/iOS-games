@@ -96,14 +96,10 @@ export class SculptureView {
     this.surface = analysis.surface;
     this.n = this.surface.length;
     this.colors = palette.map((p) => new THREE.Color(p.hex));
-    // Secret word slots: their sockets wear the disguise color until the
-    // right gem locks in (a dark socket in the gaps would hint at the
-    // letters). Camouflaged ("calm") slots sit still instead of wiggling.
+    // Both the letter gems and their sockets blend into the cushion until
+    // the victory sweep uncovers them.
     this.secretSlots = secret;
-    this.secretSet = new Set(secret);
     this.disguise = disguise;
-    this.revealed = false;
-    this.calm = new Set();
     this.defaultYaw = defaultView.yaw ?? -0.35;
     this.defaultPitch = defaultView.pitch ?? 0.26;
 
@@ -308,7 +304,8 @@ export class SculptureView {
   // Copy the puzzle's state into the visual state (used at start / restart).
   syncFromPuzzle() {
     const p = this.puzzle;
-    this.calm = p.hiddenSecret ? p.hiddenSecret() : new Set();
+    this.coveredLetters = new Set(this.secretSlots);
+    this.revealed = false;
     this.shownSlot = Int8Array.from(p.slot);
     this.shownLocked = Uint8Array.from(p.locked);
     this.shownTray = Int8Array.from(p.tray);
@@ -328,14 +325,8 @@ export class SculptureView {
     this.#writeTray();
   }
 
-  #isDisguised(i) { return this.disguise >= 0 && this.secretSet.has(i) && !this.shownLocked[i]; }
-  #gemColor(i) { return this.colors[this.shownSlot[i]] || WHITE; }
-
-  // Re-read which secret slots stay camouflaged (call after moves land).
-  refreshCalm() {
-    const before = this.calm;
-    this.calm = this.puzzle.hiddenSecret ? this.puzzle.hiddenSecret() : new Set();
-    for (const i of before) if (!this.calm.has(i)) this.#writeSlot(i);
+  #gemColor(i) {
+    return this.colors[this.coveredLetters.has(i) ? this.disguise : this.shownSlot[i]] || WHITE;
   }
 
   #writeSlot(i, t = this.time) {
@@ -345,7 +336,7 @@ export class SculptureView {
     _q.identity();
     _v.copy(p);
     if (scale > 0) {
-      const loose = !this.shownLocked[i] && !this.calm.has(i);
+      const loose = !this.shownLocked[i];
       const sel = this.selectedSlots.has(i);
       if (this.intro) {
         const d = this.intro.delay[i];
@@ -405,7 +396,7 @@ export class SculptureView {
 
   #writeSocket(i, t = this.time) {
     const empty = this.shownSlot[i] < 0;
-    const tc = this.#isDisguised(i) ? this.colors[this.disguise] : this.colors[this.puzzle.target[i]] || WHITE;
+    const tc = this.colors[this.coveredLetters.has(i) ? this.disguise : this.puzzle.target[i]] || WHITE;
     let s = 1;
     if (empty) {
       // An empty hole: a small, dark, recessed pit tinted with the color it
@@ -749,15 +740,15 @@ export class SculptureView {
     if (!order.length) { this.revealed = true; return Promise.resolve(); }
     return new Promise((res) => {
       order.forEach((i, k) => setTimeout(() => {
+        this.coveredLetters.delete(i);
         this.pops.set(i, this.time);
         this.#writeSlot(i);
+        this.#writeSocket(i);
         if (k % 2 === 0) this.burst(i, this.shownSlot[i], 0.7);
         if (k === order.length - 1) { this.revealed = true; res(); }
       }, k * stepMs));
     });
   }
-
-  hideSecret() { this.revealed = false; }
 
   // Build-up animation: gems pop in from the bottom up.
   playIntro() {
@@ -833,7 +824,7 @@ export class SculptureView {
       if (this.wave && t - this.wave.t0 > 2.0) this.wave = null;
     } else {
       for (const i of this.puzzle.puzzleSlots) {
-        if ((!this.shownLocked[i] && !this.calm.has(i)) || this.pops.has(i) || this.nudges.has(i)) this.#writeSlot(i, t);
+        if (!this.shownLocked[i] || this.pops.has(i) || this.nudges.has(i)) this.#writeSlot(i, t);
       }
       for (const i of this.pops.keys()) this.#writeSlot(i, t);
       for (const i of this.nudges.keys()) this.#writeSlot(i, t);

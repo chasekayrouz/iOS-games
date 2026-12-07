@@ -36,7 +36,7 @@ export class Puzzle {
   // real gems are scattered onto disguise-colored slots elsewhere. Players
   // then fill the word in a few scattered spots at a time (see
   // secretFrontier()), so it stays unreadable until most of it is placed.
-  constructor(analysis, { count = 36, trayCapacity = 20, seed = 1, exclude = new Set(), secret = [], disguise = -1, patchColors } = {}) {
+  constructor(analysis, { count = 36, trayCapacity = 20, seed = 1, exclude = new Set(), secret = [], disguise = -1, patchColors, openingColors } = {}) {
     this.analysis = analysis;
     this.exclude = exclude; // slots that never get scrambled
     this.n = analysis.surface.length;
@@ -45,7 +45,7 @@ export class Puzzle {
     this.disguise = disguise;
     this.secret = disguise >= 0 ? secret.filter((i) => this.target[i] !== disguise) : [];
     this.secretSet = new Set(this.secret);
-    this.patches = patchColors ? new PatchRules(this, patchColors) : null;
+    this.patches = patchColors ? new PatchRules(this, patchColors, openingColors) : null;
     this.#buildSecretGraph();
     this.reset(count, seed);
   }

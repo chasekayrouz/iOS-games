@@ -73,7 +73,7 @@ export class UI {
       clip = this.trayHidden ? null : { x: 0, y: 0, w: tx - 6, h: H };
       chip = { x: (left + right) / 2, y: H - 44 - ins.b };
     } else {
-      cols = this.stacked ? 5 : W < 560 ? 7 : 10;
+      cols = this.stacked ? Math.ceil(this.cap / 2) : W < 560 ? 7 : 10;
       rows = Math.ceil(this.cap / cols);
       cell = Math.floor(clamp((Math.min(W - 24, 620) - padX * 2) / cols, 26, this.stacked ? 66 : 54));
       tw = cell * cols + padX * 2;

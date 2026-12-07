@@ -82,14 +82,30 @@ async function checkOpening(button) {
   assert.equal(opening.wrongColors, false);
   assert.equal(opening.coreRestored, true);
 }
+// Check the colors actually sent to the renderer, including the dark sockets
+// behind the gems. A solved name must disappear again on replay.
+async function assertLettering(covered) {
+  if (level !== 1) return;
+  const matches = await page.evaluate((covered) => {
+    const { view: v, puzzle: p } = window.gemsculpt;
+    return v.secretSlots.length > 0 && v.secretSlots.every((i) => {
+      const expected = v.colors[covered ? v.disguise : p.target[i]];
+      const gem = v.gems.instanceColor.array, socket = v.sockets.instanceColor.array;
+      return !!p.locked[i] && expected.toArray().every((value, k) =>
+        gem[i * 3 + k] === Math.fround(value) && socket[i * 3 + k] === Math.fround(value * 0.38));
+    });
+  }, covered);
+  assert.ok(matches, covered ? 'cushion conceals the name' : 'cushion shows the name');
+}
 await checkOpening('#btn-start');
+await assertLettering(true);
 await page.screenshot({ path: path.join(outDir, `${device}-1-start.png`) });
 
 // Play: pick a tray gem, then tap a matching target slot, via screen coords.
 const plan = await page.evaluate(() => {
   const { puzzle, view, ui } = window.gemsculpt;
   let j = [...puzzle.tray].findIndex((c) => c >= 0);
-  // For the grouped level, tap a stack with a multi-gem opening in view.
+  // Tap a stack with a multi-gem opening in view.
   if (puzzle.patches) {
     const visibleStack = [...puzzle.tray].findIndex((c, k) => c >= 0 && puzzle.trayCounts[k] > 1 &&
       puzzle.targetsFor(c).some((i) => view.projectSlot(i).facing > 0.3 && view.isUnobstructed(i) &&
@@ -149,7 +165,7 @@ await tap(target.x, target.y);
 await new Promise((r) => setTimeout(r, 900));
 const after = await page.evaluate(() => ({ remaining: window.gemsculpt.puzzle.remaining, moves: window.gemsculpt.puzzle.moves }));
 assert.equal(after.moves, 1);
-assert.ok(plan.remaining - after.remaining >= (level === 2 ? 2 : 1));
+assert.ok(plan.remaining - after.remaining >= 2);
 console.log('after tap-move', JSON.stringify(after));
 await page.screenshot({ path: path.join(outDir, `${device}-3-moved.png`) });
 
@@ -202,37 +218,34 @@ assert.ok(afterHint < before);
 await assertLanded();
 console.log('hint: remaining', before, '->', afterHint);
 
-// Solve the rest.
-if (level === 2) {
-  // Pick the sculpture itself, confirm every neighbor lifts, then park the
-  // patch by tapping a well. This also catches badge / canvas hit conflicts.
-  await page.click('#btn-reset');
-  await new Promise((r) => setTimeout(r, 750));
-  const pick = await page.evaluate(() => {
-    const { puzzle: p, view: v } = window.gemsculpt;
-    for (const i of p.looseSlots()) {
-      const pos = v.projectSlot(i);
-      if (pos.facing < 0.3 || pos.x < 4 || pos.x > innerWidth-4 || pos.y > v.layoutInfo.sculpt.bottom ||
-          pos.y < v.layoutInfo.sculpt.top || v.pickSlot(pos.x, pos.y)?.slot !== i) continue;
-      const n = p.patches.members({kind:'s',i}).length;
-      if (n < 3) continue;
-      const c = p.slot[i];
-      const j = p.tray.includes(c) ? p.tray.indexOf(c) : p.tray.indexOf(-1);
-      return {x:pos.x, y:pos.y, n, j, previous:p.trayCounts[j], cell:v.layoutInfo.tray.cells[j]};
-    }
-  });
-  assert.ok(pick);
-  await tap(pick.x, pick.y);
-  assert.equal(await page.evaluate(() => window.gemsculpt.view.selectedSlots.size), pick.n);
-  await tap(pick.cell.x, pick.cell.y);
-  await assertLanded();
-  assert.equal(await page.evaluate((j) => window.gemsculpt.puzzle.trayCounts[j], pick.j), pick.previous+pick.n);
-  console.log('parked patch of', pick.n);
-}
+// Pick the sculpture itself, confirm every neighbor lifts, then park the
+// patch by tapping a well. This also catches badge / canvas hit conflicts.
+await page.click('#btn-reset');
+await new Promise((r) => setTimeout(r, 750));
+const pick = await page.evaluate(() => {
+  const { puzzle: p, view: v } = window.gemsculpt;
+  for (const i of p.looseSlots()) {
+    const pos = v.projectSlot(i);
+    if (pos.facing < 0.3 || pos.x < 4 || pos.x > innerWidth-4 || pos.y > v.layoutInfo.sculpt.bottom ||
+        pos.y < v.layoutInfo.sculpt.top || v.pickSlot(pos.x, pos.y)?.slot !== i) continue;
+    const n = p.patches.members({kind:'s',i}).length;
+    if (n < 3) continue;
+    const c = p.slot[i];
+    const j = p.tray.includes(c) ? p.tray.indexOf(c) : p.tray.indexOf(-1);
+    return {x:pos.x, y:pos.y, n, j, previous:p.trayCounts[j], cell:v.layoutInfo.tray.cells[j]};
+  }
+});
+assert.ok(pick);
+await tap(pick.x, pick.y);
+assert.equal(await page.evaluate(() => window.gemsculpt.view.selectedSlots.size), pick.n);
+await tap(pick.cell.x, pick.cell.y);
+await assertLanded();
+assert.equal(await page.evaluate((j) => window.gemsculpt.puzzle.trayCounts[j], pick.j), pick.previous+pick.n);
+console.log('parked patch of', pick.n);
 
 // Run the game loop through real animated moves. Advance just the animation
 // clock between moves so a full round stays short on software WebGL.
-await page.evaluate(() => {
+const solveRound = () => page.evaluate(() => {
   const g = window.gemsculpt;
   while (!g.puzzle.solved) {
     const h = g.puzzle.findHint();
@@ -240,6 +253,7 @@ await page.evaluate(() => {
     g.view.update(1.2);
   }
 });
+await solveRound();
 await assertLanded();
 await new Promise((r) => setTimeout(r, 2600));
 await page.screenshot({ path: path.join(outDir, `${device}-5-revealing.png`) });
@@ -258,6 +272,12 @@ const shareBase = url.protocol === 'file:' ? 'https://chasekayrouz.github.io/iOS
 assert.equal(shared.origin + shared.pathname, shareBase);
 assert.equal(shared.searchParams.get('level'), level === 2 ? '2' : null);
 if (level === 1) {
+  await assertLettering(false);
+  await checkOpening('#btn-replay');
+  await assertLettering(true);
+  assert.equal(await page.evaluate(() => window.gemsculpt.puzzle.remaining), plan.total);
+  await solveRound();
+  await page.waitForFunction(() => !document.querySelector('#win').hidden);
   await Promise.all([page.waitForNavigation(), page.click('#btn-next')]);
   assert.equal(await page.$eval('#level-num', (el) => el.textContent), 'Level 2');
   await Promise.all([page.waitForNavigation(), page.click('#level-picker a:first-child')]);

@@ -4,11 +4,6 @@ import { levels } from '../../src/levels.js';
 import { analyzeModel } from '../../src/voxels.js';
 import { Puzzle, SLOT, TRAY, mulberry32 } from '../../src/game.js';
 
-const level = levels[1];
-const analysis = analyzeModel(level.build());
-const make = (count, seed) => new Puzzle(analysis, {
-  count, seed, patchColors: level.patchColors, trayCapacity: level.patchColors.length,
-});
 const board = (i) => ({ kind: SLOT, i });
 const tray = (i) => ({ kind: TRAY, i });
 
@@ -53,66 +48,10 @@ assert.equal(banked.trayCounts[0], 7);
 assert.equal(banked.move(tray(0), board(0)).locked.length, 7);
 assert.ok(banked.solved);
 
-const moves = [], grouped = [], largest = [];
-const counts = new Set([4,5,80,250,399,740,800,level.defaultGems]);
-for (const count of counts) for (let seed = 1; seed <= 40; seed++) {
-  const p = make(count, seed);
-  const rng = mulberry32(seed);
-  const want = Array(level.palette.length).fill(0);
-  for (const i of p.puzzleSlots) want[p.target[i]]++;
-  assert.equal(p.remaining, count);
-  if (count === level.defaultGems) {
-    // The old opening could leave the entire face or rug in place.
-    for (const name of ['Onyx', 'Peach', 'Rose']) {
-      const c = level.palette.findIndex((color) => color.name === name);
-      const ids = p.patches.candidates.get(c);
-      assert.ok(ids.filter((i) => !p.locked[i]).length >= ids.length * 0.8, name);
-    }
-    const loose = p.looseSlots();
-    const inPatches = loose.filter((i) => p.patches.neighbors[i].some((j) => !p.locked[j] && p.slot[j] === p.slot[i]));
-    assert.ok(inPatches.length > loose.length * 0.95, 'loose gems start in connected patches');
-  }
-  let multi = 0, peak = 0;
-  while (!p.solved) {
-    const h = p.findHint();
-    assert.ok(h, 'every unsolved position has a matching move');
-    // Occasionally bank an entire group before continuing with the hints.
-    if (seed % 2 === 0 && h.from.kind === SLOT && rng() < 0.2) {
-      const j = p.tray.indexOf(p.colorAt(h.from));
-      assert.ok(p.move(h.from, tray(j >= 0 ? j : p.tray.indexOf(-1))));
-    } else {
-      const before = p.remaining;
-      const n = p.move(h.from, h.to).locked.length;
-      assert.equal(p.remaining, before-n);
-      assert.ok(n > 0);
-      if (n > 1) multi += n;
-      peak = Math.max(peak, n);
-    }
-    const have = want.map(() => 0);
-    for (const i of p.puzzleSlots) {
-      if (p.slot[i] >= 0) have[p.slot[i]]++;
-      assert.equal(!!p.locked[i], p.slot[i] === p.target[i]);
-    }
-    p.tray.forEach((color, j) => {
-      assert.equal(p.trayCounts[j] === 0, color < 0);
-      if (color >= 0) {
-        have[color] += p.trayCounts[j];
-        assert.equal(p.tray.indexOf(color), j);
-      }
-    });
-    assert.deepEqual(have, want);
-  }
-  if (count === level.defaultGems) { moves.push(p.moves); grouped.push(multi); largest.push(peak); }
-}
-const range = (a) => [Math.min(...a), Math.max(...a)];
-console.log(`${counts.size * 40} rounds solved. Default rounds:`, {
-  moves: range(moves), gemsInMultiFills: range(grouped), biggestFill: range(largest),
-});
-
 // Pace comparison across identical seeds. Pick a tray stack about two-thirds
 // of the time, otherwise a loose gem, then any matching target. This measures
 // placements; searching, turning and tapping take real player time.
-function mixedPlacements(count, seed) {
+function mixedPlacements(make, count, seed) {
   const p = make(count, seed);
   const rng = mulberry32(seed + 1201);
   const pick = (items) => items[Math.floor(rng() * items.length)];
@@ -125,7 +64,77 @@ function mixedPlacements(count, seed) {
   }
   return p.moves;
 }
-for (const count of [250, level.defaultGems]) {
-  const samples = Array.from({ length: 40 }, (_, i) => mixedPlacements(count, i + 1)).sort((a, b) => a - b);
-  console.log(`${count} gems, mixed placements:`, { range: range(samples), median: (samples[19] + samples[20]) / 2 });
+const range = (a) => [Math.min(...a), Math.max(...a)];
+for (const level of levels) {
+  const analysis = analyzeModel(level.build());
+  const exclude = new Set(analysis.surface.flatMap((s, i) => level.secret?.(s) ? [i] : []));
+  const make = (count, seed) => new Puzzle(analysis, {
+    count, seed, exclude, patchColors: level.patchColors, openingColors: level.openingColors,
+    trayCapacity: level.patchColors.length,
+  });
+  const coverageColors = level === levels[1] ? ['Onyx', 'Peach', 'Rose'] : [];
+  const moves = [], grouped = [], largest = [];
+  const counts = new Set([4,5,80,250,399,740,800,level.defaultGems]);
+  for (const count of counts) for (let seed = 1; seed <= 40; seed++) {
+    const p = make(count, seed);
+    const rng = mulberry32(seed);
+    const want = Array(level.palette.length).fill(0);
+    for (const i of p.puzzleSlots) want[p.target[i]]++;
+    assert.equal(p.remaining, count);
+    assert.ok(p.puzzleSlots.every((i) => !exclude.has(i)));
+    if (count === level.defaultGems) {
+      for (const c of level.openingColors ?? []) assert.ok(want[c] >= 2, level.palette[c].name);
+      // The old opening could leave the entire face or rug in place.
+      for (const name of coverageColors) {
+        const c = level.palette.findIndex((color) => color.name === name);
+        const ids = p.patches.candidates.get(c);
+        assert.ok(ids.filter((i) => !p.locked[i]).length >= ids.length * 0.8, name);
+      }
+      const loose = p.looseSlots();
+      const inPatches = loose.filter((i) => p.patches.neighbors[i].some((j) => !p.locked[j] && p.slot[j] === p.slot[i]));
+      assert.ok(inPatches.length > loose.length * 0.95, 'loose gems start in connected patches');
+    }
+    let multi = 0, peak = 0;
+    while (!p.solved) {
+      const h = p.findHint();
+      assert.ok(h, 'every unsolved position has a matching move');
+      // Occasionally bank an entire group before continuing with the hints.
+      if (seed % 2 === 0 && h.from.kind === SLOT && rng() < 0.2) {
+        const j = p.tray.indexOf(p.colorAt(h.from));
+        assert.ok(p.move(h.from, tray(j >= 0 ? j : p.tray.indexOf(-1))));
+      } else {
+        const before = p.remaining;
+        const n = p.move(h.from, h.to).locked.length;
+        assert.equal(p.remaining, before-n);
+        assert.ok(n > 0);
+        if (n > 1) multi += n;
+        peak = Math.max(peak, n);
+      }
+      const have = want.map(() => 0);
+      for (const i of p.puzzleSlots) {
+        if (p.slot[i] >= 0) have[p.slot[i]]++;
+        assert.equal(!!p.locked[i], p.slot[i] === p.target[i]);
+      }
+      p.tray.forEach((color, j) => {
+        assert.equal(p.trayCounts[j] === 0, color < 0);
+        if (color >= 0) {
+          have[color] += p.trayCounts[j];
+          assert.equal(p.tray.indexOf(color), j);
+        }
+      });
+      assert.deepEqual(have, want);
+    }
+    if (count === level.defaultGems) {
+      assert.ok(multi > count * 0.9, 'most gems land in multi-gem moves');
+      moves.push(p.moves); grouped.push(multi); largest.push(peak);
+    }
+  }
+  console.log(`${level.title}: ${counts.size * 40} rounds solved. Default rounds:`, {
+    moves: range(moves), gemsInMultiFills: range(grouped), biggestFill: range(largest),
+  });
+
+  for (const count of [250, level.defaultGems]) {
+    const samples = Array.from({ length: 40 }, (_, i) => mixedPlacements(make, count, i + 1)).sort((a, b) => a - b);
+    console.log(`${count} gems, mixed placements:`, { range: range(samples), median: (samples[19] + samples[20]) / 2 });
+  }
 }

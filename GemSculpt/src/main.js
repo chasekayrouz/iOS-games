@@ -15,7 +15,7 @@ const levelNumber = Math.min(levels.length, Math.max(1, intParam('level', 1)));
 const level = levels[levelNumber - 1];
 const stacked = !!level.patchColors;
 const requestedGems = Math.max(4, intParam('gems', level.defaultGems));
-const GEM_COUNT = stacked ? requestedGems : Math.min(800, requestedGems);
+const GEM_COUNT = Math.min(level.maxGems ?? Infinity, requestedGems);
 const TRAY_CAP = level.patchColors?.length ?? 20;
 
 function levelURL(number, base = location.href) {
@@ -25,7 +25,7 @@ function levelURL(number, base = location.href) {
 }
 
 document.getElementById('level-num').textContent = `Level ${levelNumber}`;
-document.getElementById('app').classList.toggle('reading-room', stacked);
+if (level.theme) document.getElementById('app').classList.add(level.theme);
 for (let n = 1; n <= levels.length; n++) {
   const link = document.createElement('a');
   link.href = levelURL(n);
@@ -38,17 +38,15 @@ if (levelNumber < levels.length) {
   next.href = levelURL(levelNumber + 1);
   next.hidden = false;
 }
-if (stacked) {
-  document.getElementById('intro-sub').textContent = 'Sort the loose patches to reveal the sculpture.';
-  document.getElementById('step-pick').textContent = 'Tap a loose gem to lift its whole color patch.';
-  document.getElementById('step-place').textContent = 'Tap a glowing region to fill it. Extras stack in the tray.';
-}
 const analysis = analyzeModel(level.build());
 let seed = intParam('seed', Math.floor(Math.random() * 1e9));
-// The secret word (the name on the cushion) is part of the puzzle, but starts
-// camouflaged and gets written in stroke by stroke as the player finds it.
+// The cushion lettering is part of the victory reveal. Keep its gems out
+// of the deal so selecting or banking a blue patch cannot uncover the name.
 const secret = level.secret ? analysis.surface.flatMap((s, i) => (level.secret(s) ? [i] : [])) : [];
-const puzzle = new Puzzle(analysis, { count: GEM_COUNT, trayCapacity: TRAY_CAP, seed, secret, patchColors: level.patchColors, disguise: level.disguise ?? -1 });
+const puzzle = new Puzzle(analysis, {
+  count: GEM_COUNT, trayCapacity: TRAY_CAP, seed, exclude: new Set(secret),
+  patchColors: level.patchColors, openingColors: level.openingColors,
+});
 
 const ui = new UI({ stacked, trayCapacity: TRAY_CAP, palette: level.palette, title: level.hiddenTitle ?? level.title });
 const canvas = document.getElementById('stage');
@@ -112,18 +110,12 @@ function deselect() {
 
 // ------------------------------------------------------------------ tapping
 
-// A camouflaged secret slot acts like a set gem, except that the right gem
-// can still be dropped in if the player finds it.
-const camo = (i) => view.calm.has(i);
-const fitsCamo = (i) => !!selected && puzzle.colorAt(selected) === puzzle.target[i];
-
 // Tolerant picking: a direct hit on something useful wins; otherwise snap to
 // the nearest useful slot within a finger's width that isn't hidden behind
 // other gems.
 function smartPick(px, py) {
   const hit = view.pickSlot(px, py);
   const useful = (i) => {
-    if (camo(i)) return fitsCamo(i);
     return selected ? !puzzle.locked[i] : puzzle.slot[i] >= 0 && !puzzle.locked[i];
   };
   if (hit && hit.slot != null && useful(hit.slot)) return hit.slot;
@@ -162,11 +154,6 @@ function onTap(px, py) {
 
 function handle(t) {
   const color = puzzle.colorAt(t);
-  if (t.kind === SLOT && camo(t.i)) {
-    if (fitsCamo(t.i)) doMove(selected, t);
-    else { view.nudge(t.i); sfx.deny(); }
-    return;
-  }
   if (!selected) {
     if (color < 0) {
       if (t.kind === SLOT) ui.toast('Pick up a loose gem first, then tap this hole');
@@ -208,7 +195,6 @@ function doMove(from, to) {
     },
     onDone: () => {
       for (const f of res.flights) { busy.delete(locKey(f.from)); busy.delete(locKey(f.to)); }
-      view.refreshCalm();
       if (!firstMoveDone && res.locked.length) {
         firstMoveDone = true;
         if (!stacked) ui.toast('Sparkly! Keep going ✨', 1600);
@@ -295,7 +281,6 @@ function restart() {
   selected = null;
   firstMoveDone = false;
   ui.hideChip();
-  view.hideSecret();
   ui.setTitle(level.hiddenTitle ?? level.title);
   ui.setTrayHidden(false);
   relayout();

@@ -1,4 +1,4 @@
-// Level 2 moves connected patches of loose gems across the sculpture's shell.
+// Move connected patches of loose gems across the sculpture's shell.
 // Tray wells are assigned on demand. One well per playable color means a
 // displaced gem always has somewhere to land, even very late in a round.
 const slot = (i) => ({ kind: 's', i });
@@ -6,8 +6,9 @@ const well = (i) => ({ kind: 't', i });
 const faces = [[1,0,0], [-1,0,0], [0,1,0], [0,-1,0], [0,0,1], [0,0,-1]];
 
 export class PatchRules {
-  constructor(puzzle, colors) {
+  constructor(puzzle, colors, openingColors = []) {
     this.p = puzzle;
+    this.openingColors = openingColors;
     const surface = puzzle.analysis.surface;
     const at = new Map(surface.map(({ x,y,z }, i) => [`${x},${y},${z}`, i]));
     this.neighbors = surface.map(({ x,y,z }, i) => {
@@ -55,8 +56,11 @@ export class PatchRules {
     p.trayCounts = new Uint16Array(p.trayCapacity);
     const available = new Set([...this.candidates.values()].flat());
     count = Math.min(count, available.size);
-    const pick = (limit, otherColor) => {
-      const seeds = [...available].filter((i) => p.target[i] !== otherColor);
+    const pick = (limit, { otherColor, preferredColor } = {}) => {
+      // Give small features a turn before the largest surface regions take
+      // the whole deal. Their partners can still come from any other color.
+      const preferred = this.candidates.get(preferredColor)?.filter((i) => available.has(i));
+      const seeds = preferred?.length ? preferred : [...available].filter((i) => p.target[i] !== otherColor);
       let best = [];
       for (let attempt = 0; attempt < 48 && seeds.length; attempt++) {
         const i = seeds[Math.floor(rng() * seeds.length)];
@@ -76,9 +80,9 @@ export class PatchRules {
     for (let pair = 0; p.puzzleSlots.length + 1 < count; pair++) {
       const left = count - p.puzzleSlots.length;
       const size = Math.min(Math.floor(left/2), 14 + Math.floor(rng()*19));
-      const a = pick(size);
+      const a = pick(size, { preferredColor: this.openingColors[pair] });
       if (!a.length) break;
-      const b = pick(a.length, p.target[a[0]]);
+      const b = pick(a.length, { otherColor: p.target[a[0]] });
       if (!b.length) break;
       const n = Math.min(a.length, b.length);
       const ca = p.target[a[0]], cb = p.target[b[0]];
