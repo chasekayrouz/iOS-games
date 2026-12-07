@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A Little More Fluff · Sound audition</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      color: #483933;
+      background: #fbf4e9;
+      font: 100% ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    }
+    main { max-width: 30rem; margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; font-size: clamp(1.3rem, 5.5vw, 1.7rem); }
+    .sounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 20px; }
+    button {
+      min-height: 52px; padding: 10px 16px;
+      border: 1px solid #c1ab91; border-radius: 14px;
+      background: #fffaf2; color: inherit; box-shadow: 0 2px 0 #d9c7ae;
+      font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation;
+    }
+    .sounds button { text-transform: capitalize; }
+    .sounds button:last-child { grid-column: 1 / -1; background: #f4ded4; }
+    #mute { min-height: 44px; font-size: 0.9rem; }
+    #mute[aria-pressed="true"] { background: #574a46; color: white; }
+    button:active { box-shadow: none; transform: translateY(2px); }
+    button:focus-visible { outline: 3px solid #815477; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Sound audition</h1>
+      <button id="mute" type="button" aria-pressed="false">Mute</button>
+    </header>
+    <div class="sounds" role="group" aria-label="Game sounds"></div>
+  </main>
+  <script src="./astra-sfx.js"></script>
+  <script>
+    const sounds = document.querySelector('.sounds');
+    for (const name of ['pick', 'fluff', 'land', 'firm', 'soft', 'full', 'fail', 'undo', 'tap', 'heart', 'win']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.addEventListener('click', async () => {
+        await SFX.unlock();
+        SFX.play(name);
+      });
+      sounds.append(button);
+    }
+    const mute = document.querySelector('#mute');
+    mute.addEventListener('click', () => {
+      SFX.setMuted(!SFX.muted);
+      mute.setAttribute('aria-pressed', String(SFX.muted));
+      SFX.unlock();
+    });
+  </script>
+</body>
+</html>
