@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const require = createRequire('/Users/Chase/codex-playground/GemSculpt/package.json');
+const require = createRequire(new URL('../../GemSculpt/package.json', import.meta.url));
 const puppeteer = require('puppeteer-core');
 
 const here = fileURLToPath(new URL('.', import.meta.url));
