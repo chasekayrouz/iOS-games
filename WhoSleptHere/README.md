@@ -12,7 +12,7 @@ explains every dent and every tuft wins.
 ## How to play
 
 1. **Dots show how deep** each dent is. Heavy parts dent deeper.
-2. **Drag** animals onto the cushion. **Tap** one to turn it.
+2. **Drag** animals onto the cushion. **Tap** one there to turn it.
 3. **Fill every dot exactly.** Each fur tuft needs its owner on it.
 
 - Empty dots ○ show how deep a dent is. They turn full ● when an animal explains

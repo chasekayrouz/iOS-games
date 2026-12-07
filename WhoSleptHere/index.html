@@ -641,7 +641,7 @@ function drawStatic() {
     OBS.forEach((r, y) => r.forEach((v, x) => { if (v >= k) set.add(x + ',' + y); }));
     const ins = cs * (0.07 + 0.11 * (k - 1));
     dents += `<path d="${regionFill(set, ins)}" fill="#a85f4f" fill-opacity="${k === 1 ? 0.27 : 0.2}"/>`;
-    rings += `<path d="${regionPath(set, ins)}" fill="none" stroke="#8d4c3f" stroke-opacity="${0.22 + 0.06 * k}" stroke-width="${Math.max(1, cs * 0.025)}" stroke-linecap="round" stroke-dasharray="${k === 1 ? 'none' : (cs * 0.06) + ' ' + (cs * 0.05)}"/>`;
+    rings += `<path d="${regionPath(set, ins)}" fill="none" stroke="#8d4c3f" stroke-opacity="${0.22 + 0.06 * k}" stroke-width="${Math.max(1, cs * 0.025)}" stroke-linecap="round"/>`;
   }
   let seams = '';
   for (let x = 1; x < L.cols; x++) seams += `M${pad + x * cs} ${pad + 4}V${bh - pad - 4}`;
@@ -862,7 +862,7 @@ function rotateAnimal(id) {
   if (!t) { showToast(`There's no room to turn ${THE(id)} here.`, false, 3000); return false; }
   const r = act('rotate', () => { const a = A[id]; a.rot = t.b.rot; a.x = t.b.x; a.y = t.b.y; }, { id });
   if (r && t.skipped && !solved && $('#toast').classList.contains('off'))
-    showToast(`No room to turn ${THE(id)} upright here, so ${id === 'olly' ? 'he' : id === 'bunny' ? 'she' : 'it'} turned all the way around.`, false, 3600);
+    showToast(`No room to turn ${THE(id)} upright here, so ${id === 'olly' ? 'he' : id === 'bunny' ? 'she' : 'it'} flipped to face the other way.`, false, 3600);
   return r;
 }
 function switchPose(id) {
@@ -945,8 +945,8 @@ function updateStatus(ev) {
   const parts = [];
   if (ev.heavy.length) parts.push(`<span class="pip heavy">×</span> Too heavy in ${ev.heavy.length} spot${ev.heavy.length > 1 ? 's' : ''}`);
   if (ev.missingDots) parts.push(`<span class="pip hollow"></span> ${ev.missingDots} empty dent dot${ev.missingDots > 1 ? 's' : ''}`);
-  const fb = ev.furBad[0];
-  if (fb) parts.push(`${tuftSVG(fb.fur, 16)} ${FUR_NAME[fb.fur]} fur needs ${FUR_OWNER[fb.fur]}`);
+  const furs = [...new Set(ev.furBad.map(f => f.fur))];
+  if (furs.length) parts.push(`${furs.map(f => tuftSVG(f, 16)).join('')} ${furs.length === 1 ? FUR_NAME[furs[0]] + ' fur' : 'Fur'} needs ${furs.map(f => FUR_OWNER[f]).join(' and ')}`);
   st.className = ev.heavy.length ? 'warn' : '';
   st.innerHTML = '<span>' + parts.join('<span class="sep"> · </span>') + '</span>';
 }
@@ -977,7 +977,7 @@ function coach(ev) {
   } else if (shapeKey('olly', o.pose, o.rot) !== shapeKey('olly', sol.pose, sol.rot)) {
     coachStep = 'turn';
     st.innerHTML = ev.heavy.length
-      ? '👆 Red × means too heavy: there is no dent there. Tap Olly to turn him.'
+      ? '👆 Red × means too heavy: more weight than the dent shows. Tap Olly to turn him.'
       : '👆 His shape doesn’t match the dent yet. Tap Olly to turn him.';
     const c = grabPoint('olly');
     showHand('tap', c.x, c.y);
@@ -1165,7 +1165,7 @@ function hint() {
 /* ---------------- dragging ---------------- */
 let drag = null;
 const dragLayer = $('#dragLayer');
-function dragLift() { return Math.round(Math.min(44, cs * 0.7)); }
+function dragLift() { return 0; }   // the grabbed point stays under the finger, so you release where that part belongs
 function dragExtra() {
   if (!drag || !drag.active) return null;
   if (!drag.snap) return { id: drag.id, a: null };
@@ -1196,7 +1196,11 @@ function beginDrag(e) {
     const o = boardOrigin();
     drag.gx = drag.sx - (o.x + a.x * cs); drag.gy = drag.sy - (o.y + a.y * cs);
   } else {
-    drag.gx = w / 2; drag.gy = h / 2 + dragLift();
+    // map the touch point on the basket picture to the same point on the full-size animal
+    const svg = document.querySelector(`[data-slot="${drag.id}"] .art svg`);
+    let fx = 0.5, fy = 0.5;
+    if (svg) { const r = svg.getBoundingClientRect(); fx = Math.max(0, Math.min(1, (drag.sx - r.left) / r.width)); fy = Math.max(0, Math.min(1, (drag.sy - r.top) / r.height)); }
+    drag.gx = fx * w; drag.gy = fy * h + dragLift();
   }
   const m = artMarkup(drag.id, drag.pose);
   const g = document.createElementNS(NS, 'g');
@@ -1417,7 +1421,7 @@ function closeModal() { $('#modal').classList.add('hidden'); const f = modalOnCl
 function howtoHTML() {
   return `<ol>
     <li><span class="num">1</span>${icoDent()}<span><b>Dots show how deep</b> each dent is. Heavy parts dent deeper.</span></li>
-    <li><span class="num">2</span>${icoDrag()}<span><b>Drag</b> animals onto the cushion. <b>Tap</b> one to turn it.</span></li>
+    <li><span class="num">2</span>${icoDrag()}<span><b>Drag</b> animals onto the cushion. <b>Tap</b> one there to turn it.</span></li>
     <li><span class="num">3</span>${icoDots()}<span><b>Fill every dot exactly.</b> Each fur tuft needs its owner on it.</span></li>
   </ol>`;
 }
@@ -1436,11 +1440,11 @@ function icoDots() {
 function legendHTML() {
   const pill = (inner, stroke, fill) => `<svg width="46" height="22" viewBox="0 0 46 22"><rect x="1" y="2" width="44" height="18" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>${inner}</svg>`;
   return `<div class="legend">
-    <div>${pill('<circle cx="16" cy="11" r="4.3" fill="#fff" stroke="#7a5a48" stroke-width="1.8"/><circle cx="30" cy="11" r="4.3" fill="#fff" stroke="#7a5a48" stroke-width="1.8"/>', '#9b7b6a', '#fffaf3')}<span><b>Empty dots</b>: how deep the dent is. Nobody fills it yet.</span></div>
+    <div>${pill('<circle cx="16" cy="11" r="4.3" fill="#fff" stroke="#7a5a48" stroke-width="1.8"/><circle cx="30" cy="11" r="4.3" fill="#fff" stroke="#7a5a48" stroke-width="1.8"/>', '#9b7b6a', '#fffaf3')}<span><b>Empty dots</b>: how deep the dent is. Nobody fills it yet. (Darker shading with rings inside rings = deeper, too.)</span></div>
     <div>${pill('<circle cx="11" cy="11" r="4.3" fill="#7a5a48"/><circle cx="23" cy="11" r="4.3" fill="#7a5a48"/><circle cx="35" cy="11" r="3.6" fill="#fff" stroke="#7a5a48" stroke-width="1.8"/>', '#9b7b6a', '#fffaf3')}<span><b>Partly filled</b>: two dots filled, one more needed.</span></div>
     <div>${pill('<circle cx="16" cy="11" r="5" fill="#4f8a46"/><circle cx="30" cy="11" r="5" fill="#4f8a46"/>', '#5f9e55', '#eef8e9')}<span><b>Green dots</b>: this spot is explained exactly.</span></div>
-    <div>${pill('<circle cx="16" cy="11" r="5" fill="#7a5a48"/><path d="M26 7l8 8M34 7l-8 8" stroke="#d9584c" stroke-width="2.6" stroke-linecap="round"/>', '#d9584c', '#fff1ee')}<span><b>Red ×</b>: too heavy here. Nobody pressed that deep.</span></div>
-    <div><svg width="46" height="22" viewBox="0 0 46 22"><g transform="translate(23 11) scale(.24)">${WSH_ART.tuft.golden({})}</g></svg><span><b>Fur tuft</b>: the animal with that fur lay on this spot.</span></div>
+    <div>${pill('<circle cx="16" cy="11" r="5" fill="#7a5a48"/><path d="M26 7l8 8M34 7l-8 8" stroke="#d9584c" stroke-width="2.6" stroke-linecap="round"/>', '#d9584c', '#fff1ee')}<span><b>Red ×</b>: too heavy. More weight than the dent shows.</span></div>
+    <div><svg width="46" height="22" viewBox="0 0 46 22"><g transform="translate(23 11) scale(.24)">${WSH_ART.tuft.golden({})}</g></svg><span><b>Fur tuft</b>: the animal with that fur lay on this spot (any part of it).</span></div>
     <div><svg width="46" height="22" viewBox="0 0 46 22"><circle cx="16" cy="11" r="5" fill="#7a5a48"/><circle cx="30" cy="11" r="5" fill="#7a5a48"/></svg><span>Heavy parts (like Olly's middle) press <b>2 dots</b> deep. Stacked animals add up.</span></div>
   </div>`;
 }
@@ -1456,7 +1460,7 @@ function openHowto() {
 const CALLOUTS = {
   fur: () => `<h2>Fur clues</h2>
     <div class="diagram" style="flex-wrap:wrap;gap:4px">${calloutPair('golden', 'olly', 'curled')}${calloutPair('gray', 'kitten', 'curled')}${calloutPair('white', 'bunny', 'curled')}</div>
-    <p>A fur tuft means <b>that animal lay on that spot</b>. When a dent could fit two ways, the fur tells you which.</p>`,
+    <p>A fur tuft means <b>that animal lay on that spot</b> (any part of it). When a dent could fit two ways, the fur tells you which.</p>`,
   stack: () => `<h2>Dents add up</h2>
     <div class="diagram">${addDiagram()}</div>
     <p>Animals can sleep <b>on top of each other</b>. Where they overlap, their dents add up: a 2-dot part under a 1-dot part makes <b>3 dots</b>.</p>`,
