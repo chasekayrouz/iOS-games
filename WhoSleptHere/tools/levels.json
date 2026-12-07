@@ -195,49 +195,50 @@
   },
   {
    "name": "Side by Side",
-   "goal": "Olly and Bunny napped side by side. Who lay where?",
-   "idea": "A fur tuft shows who lay on that spot: golden is Olly, white is Bunny.",
-   "done": "Olly and Bunny shared the cushion.",
+   "goal": "The kitten and Bunny napped side by side. Who lay where?",
+   "idea": "The dent fits them two ways. The fur tufts show which way is right: gray is the kitten, white is Bunny.",
+   "done": "The kitten and Bunny shared the cushion.",
    "callout": "fur",
-   "cols": 6,
-   "rows": 4,
+   "cols": 5,
+   "rows": 5,
    "depth": [
-    "000000",
-    "012211",
-    "010111",
-    "000000"
+    "00000",
+    "00110",
+    "01110",
+    "01100",
+    "00000"
    ],
    "fur": [
     {
-     "x": 3,
-     "y": 2,
-     "fur": "golden"
+     "x": 1,
+     "y": 3,
+     "fur": "gray"
     },
     {
-     "x": 4,
+     "x": 3,
      "y": 1,
      "fur": "white"
     }
    ],
    "tray": [
-    "olly",
+    "kitten",
     "bunny"
    ],
    "poses": false,
    "solution": [
     {
-     "id": "olly",
-     "pose": "curled",
-     "rot": 2,
-     "x": 1,
-     "y": 1
-    },
-    {
      "id": "bunny",
      "pose": "curled",
      "rot": 0,
-     "x": 4,
+     "x": 2,
      "y": 1
+    },
+    {
+     "id": "kitten",
+     "pose": "curled",
+     "rot": 0,
+     "x": 1,
+     "y": 2
     }
    ]
   },

@@ -11,9 +11,9 @@ explains every dent and every tuft wins.
 
 ## How to play
 
-1. **Drag** an animal from the basket onto the cushion.
-2. **Tap** it to turn it until it fits the dent.
-3. **Fill every dent dot** and match each fur tuft to win.
+1. **Dots show how deep** each dent is. Heavy parts dent deeper.
+2. **Drag** animals onto the cushion. **Tap** one to turn it.
+3. **Fill every dot exactly.** Each fur tuft needs its owner on it.
 
 - Empty dots ○ show how deep a dent is. They turn full ● when an animal explains
   them exactly. A red × means "too heavy here".
@@ -25,13 +25,13 @@ explains every dent and every tuft wins.
 ## Levels
 
 1. **Olly's Nap**: guided tutorial. Drag Olly in, turn him, slide him into his dent.
-2. **Side by Side**: Olly and Bunny's dents touch; the fur tufts show who's who.
-3. **Shoulder Kitten** (signature level): Olly fits the outline but not the
+2. **Side by Side**: the kitten and Bunny's dent fits them two ways; the fur tufts say which.
+3. **The Extra-Deep Dent** (signature level): Olly fits the outline but not the
    depth. A kitten curled on his shoulder explains the extra-deep spots.
 4. **One of You Wasn't Here**: three animals in the basket, only two napped.
    Olly fits the outline, but his heavy middle gives him away.
-5. **Cuddle Pile**: curl or stretch. Olly and the kitten stretched out, with
-   Bunny curled on top of both.
+5. **Cuddle Pile**: curl or stretch. Olly (facing the other way) and the kitten
+   stretched out, with Bunny curled on top of both.
 
 Every level is checked by two independent brute-force solvers, and each has
 exactly one solution.

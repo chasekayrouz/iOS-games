@@ -82,11 +82,12 @@ svg { display: block; }
 #boardWrap { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
 #board { overflow: visible; }
 #status {
-  min-height: 42px; display: flex; align-items: center; justify-content: center; text-align: center; gap: 6px;
+  min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; gap: 8px;
   font-size: clamp(14px, 4vw, 16px); line-height: 1.2; padding: 4px 10px; border-radius: 14px; color: #5a4038;
   transition: background .25s ease;
 }
 #status.coach { background: #fff3e6; border: 2px solid #f2b79f; font-weight: 700; }
+#status button { flex: 0 0 auto; min-height: 44px; min-width: 64px; padding: 0 16px; border-radius: 22px; background: var(--coral); color: #fff; font-weight: 800; font-size: 16px; box-shadow: 0 3px 0 var(--coral-d); }
 #status.good { background: #e9f5e4; }
 #status.warn { background: #fde9e3; }
 #status .sep { color: #c9ad9c; padding: 0 4px; }
@@ -202,7 +203,7 @@ svg { display: block; }
   <section id="start" class="screen">
     <div id="hero"></div>
     <h1>Who Slept <span>Here?</span></h1>
-    <p class="premise">The animals just woke up. Read the dents and fur they left to find out who napped where.</p>
+    <p class="premise">The animals just woke up from a nap. The dents and fur they left show who slept where.</p>
     <div class="howto" id="howtoStart"></div>
     <div class="picker hidden" id="startPicker"></div>
     <button class="btn-big" id="playBtn">Play</button>
@@ -447,7 +448,7 @@ const WSH_ART = (() => {
   };
 })();
 /*ART-END*/
-const LEVELS_DATA = /*LEVELS-BEGIN*/{"animals":{"olly":{"name":"Olly","fur":"golden","defaultPose":"curled","poses":{"curled":{"cells":[[0,0,1,"head"],[0,1,2,"shoulder"],[1,1,2,"belly"],[2,1,1,"hips"],[2,0,1,"tail"]]},"stretched":{"cells":[[0,0,1,"head"],[1,0,2,"shoulder"],[2,0,2,"belly"],[3,0,1,"hips"],[4,0,1,"tail"]]}}},"kitten":{"name":"Kitten","fur":"gray","defaultPose":"curled","poses":{"curled":{"cells":[[0,0,1,"head"],[0,1,1,"body"],[1,1,1,"tail"]]},"stretched":{"cells":[[0,0,1,"head"],[1,0,1,"body"],[2,0,1,"tail"]]}}},"bunny":{"name":"Bunny","fur":"white","defaultPose":"curled","poses":{"curled":{"cells":[[0,0,1,"head"],[1,0,1,"head"],[0,1,1,"body"],[1,1,1,"body"]]}}}},"levels":[{"name":"Olly's Nap","goal":"Tuck Olly into the dent he left.","idea":"Turn Olly until his shape matches the dent, then slide him in.","done":"Olly napped here all afternoon.","callout":null,"cols":4,"rows":5,"depth":["0000","0210","0200","0110","0000"],"fur":[],"tray":["olly"],"poses":false,"solution":[{"id":"olly","pose":"curled","rot":1,"x":1,"y":1}]},{"name":"Side by Side","goal":"Olly and Bunny napped side by side. Who lay where?","idea":"A fur tuft shows who lay on that spot: golden is Olly, white is Bunny.","done":"Olly and Bunny shared the cushion.","callout":"fur","cols":6,"rows":4,"depth":["000000","012211","010111","000000"],"fur":[{"x":3,"y":2,"fur":"golden"},{"x":4,"y":1,"fur":"white"}],"tray":["olly","bunny"],"poses":false,"solution":[{"id":"olly","pose":"curled","rot":2,"x":1,"y":1},{"id":"bunny","pose":"curled","rot":0,"x":4,"y":1}]},{"name":"The Extra-Deep Dent","goal":"Olly napped here, but some spots are extra deep. Why?","idea":"Dents add up. Someone small slept on top of Olly.","done":"The kitten curled up on Olly’s shoulder.","callout":"stack","cols":5,"rows":5,"depth":["00000","01100","00300","02300","00000"],"fur":[{"x":2,"y":2,"fur":"gray"}],"tray":["olly","kitten"],"poses":false,"solution":[{"id":"olly","pose":"curled","rot":3,"x":1,"y":1},{"id":"kitten","pose":"curled","rot":3,"x":1,"y":2}]},{"name":"One of You Wasn't Here","goal":"Only two of these three napped here. Who?","idea":"Olly has two heavy 2-dot spots, but this dent has only one deep spot. Did he really nap here?","done":"Olly was out in the garden the whole time!","callout":"decoy","cols":6,"rows":5,"depth":["000000","011100","012100","000000","000000"],"fur":[{"x":3,"y":1,"fur":"gray"}],"tray":["olly","kitten","bunny"],"poses":false,"solution":[{"id":"bunny","pose":"curled","rot":0,"x":1,"y":1},{"id":"kitten","pose":"curled","rot":3,"x":2,"y":1}]},{"name":"Cuddle Pile","goal":"All three piled up for a nap. Rebuild the pile!","idea":"Somebody was stretched out long. Try the Curl/Stretch button.","done":"What a cozy cuddle pile.","callout":"poses","cols":7,"rows":4,"depth":["0000000","0123210","0012110","0000000"],"fur":[{"x":4,"y":2,"fur":"gray"},{"x":2,"y":2,"fur":"white"}],"tray":["olly","kitten","bunny"],"poses":true,"solution":[{"id":"olly","pose":"stretched","rot":2,"x":1,"y":1},{"id":"kitten","pose":"stretched","rot":0,"x":3,"y":2},{"id":"bunny","pose":"curled","rot":0,"x":2,"y":1}]}]}/*LEVELS-END*/;
+const LEVELS_DATA = /*LEVELS-BEGIN*/{"animals":{"olly":{"name":"Olly","fur":"golden","defaultPose":"curled","poses":{"curled":{"cells":[[0,0,1,"head"],[0,1,2,"shoulder"],[1,1,2,"belly"],[2,1,1,"hips"],[2,0,1,"tail"]]},"stretched":{"cells":[[0,0,1,"head"],[1,0,2,"shoulder"],[2,0,2,"belly"],[3,0,1,"hips"],[4,0,1,"tail"]]}}},"kitten":{"name":"Kitten","fur":"gray","defaultPose":"curled","poses":{"curled":{"cells":[[0,0,1,"head"],[0,1,1,"body"],[1,1,1,"tail"]]},"stretched":{"cells":[[0,0,1,"head"],[1,0,1,"body"],[2,0,1,"tail"]]}}},"bunny":{"name":"Bunny","fur":"white","defaultPose":"curled","poses":{"curled":{"cells":[[0,0,1,"head"],[1,0,1,"head"],[0,1,1,"body"],[1,1,1,"body"]]}}}},"levels":[{"name":"Olly's Nap","goal":"Tuck Olly into the dent he left.","idea":"Turn Olly until his shape matches the dent, then slide him in.","done":"Olly napped here all afternoon.","callout":null,"cols":4,"rows":5,"depth":["0000","0210","0200","0110","0000"],"fur":[],"tray":["olly"],"poses":false,"solution":[{"id":"olly","pose":"curled","rot":1,"x":1,"y":1}]},{"name":"Side by Side","goal":"The kitten and Bunny napped side by side. Who lay where?","idea":"The dent fits them two ways. The fur tufts show which way is right: gray is the kitten, white is Bunny.","done":"The kitten and Bunny shared the cushion.","callout":"fur","cols":5,"rows":5,"depth":["00000","00110","01110","01100","00000"],"fur":[{"x":1,"y":3,"fur":"gray"},{"x":3,"y":1,"fur":"white"}],"tray":["kitten","bunny"],"poses":false,"solution":[{"id":"bunny","pose":"curled","rot":0,"x":2,"y":1},{"id":"kitten","pose":"curled","rot":0,"x":1,"y":2}]},{"name":"The Extra-Deep Dent","goal":"Olly napped here, but some spots are extra deep. Why?","idea":"Dents add up. Someone small slept on top of Olly.","done":"The kitten curled up on Olly’s shoulder.","callout":"stack","cols":5,"rows":5,"depth":["00000","01100","00300","02300","00000"],"fur":[{"x":2,"y":2,"fur":"gray"}],"tray":["olly","kitten"],"poses":false,"solution":[{"id":"olly","pose":"curled","rot":3,"x":1,"y":1},{"id":"kitten","pose":"curled","rot":3,"x":1,"y":2}]},{"name":"One of You Wasn't Here","goal":"Only two of these three napped here. Who?","idea":"Olly has two heavy 2-dot spots, but this dent has only one deep spot. Did he really nap here?","done":"Olly was out in the garden the whole time!","callout":"decoy","cols":6,"rows":5,"depth":["000000","011100","012100","000000","000000"],"fur":[{"x":3,"y":1,"fur":"gray"}],"tray":["olly","kitten","bunny"],"poses":false,"solution":[{"id":"bunny","pose":"curled","rot":0,"x":1,"y":1},{"id":"kitten","pose":"curled","rot":3,"x":2,"y":1}]},{"name":"Cuddle Pile","goal":"All three piled up for a nap. Rebuild the pile!","idea":"Somebody was stretched out long. Try the Curl/Stretch button.","done":"What a cozy cuddle pile.","callout":"poses","cols":7,"rows":4,"depth":["0000000","0123210","0012110","0000000"],"fur":[{"x":4,"y":2,"fur":"gray"},{"x":2,"y":2,"fur":"white"}],"tray":["olly","kitten","bunny"],"poses":true,"solution":[{"id":"olly","pose":"stretched","rot":2,"x":1,"y":1},{"id":"kitten","pose":"stretched","rot":0,"x":3,"y":2},{"id":"bunny","pose":"curled","rot":0,"x":2,"y":1}]}]}/*LEVELS-END*/;
 
 'use strict';
 const FOLDER = 'WhoSleptHere';
@@ -678,7 +679,7 @@ function artMarkup(id, pose) {
   const cells = fp(id, pose, 0).cells;
   const set = new Set(cells.map(c => c.x + ',' + c.y));
   const sh = regionFill(set, 14, 0, 0, 100);
-  const hit = regionFill(set, 0, 0, 0, 100);
+  const hit = regionFill(set, -14, 0, 0, 100);
   return { W0, H0, html: `<g class="shadow" opacity=".2" filter="url(#shadowBlur)"><path d="${sh}" fill="#7a3f30" transform="translate(3 6)"/></g><g class="art">${WSH_ART[id][pose]({ uid: 'b' + (uidN++) })}</g><path class="hit" d="${hit}" fill="#000" fill-opacity="0"/>` };
 }
 function animTransform(d, W0, H0) {
@@ -846,19 +847,23 @@ function placeAnimal(id, pose, rot, x, y) {
 }
 function removeAnimal(id) { return act('remove', () => { const a = A[id]; a.on = false; a.rot = 0; delete disp[id]; }, { id }); }
 function fitsGrid(id, pose, rot) { const f = fp(id, pose, rot); return f.W <= L.cols && f.H <= L.rows; }
-function rotateAnimal(id) {
-  const a0 = A[id];
+// where a tap would put the animal (skips turns that would not fit the cushion)
+function turned(a) {
   let step = 1;
-  while (step < 4 && !fitsGrid(id, a0.pose, (a0.rot + step) % 4)) step++;
-  if (step === 4) { showToast(`There's no room to turn ${THE(id)} here.`, false, 3000); return false; }
-  if (step > 1) setTimeout(() => showToast(`No room to turn ${THE(id)} upright here, so ${PRONOUN(id) === 'it' ? 'it' : PRONOUN(id) === 'him' ? 'he' : 'she'} turned all the way around.`, false, 3600), 0);
-  return act('rotate', () => {
-    const a = A[id];
-    a.rot = (a.rot + step) % 4;
-    const f = fp(a.id, a.pose, a.rot);
-    a.x = Math.round(a.ax - f.W / 2 + 1e-9); a.y = Math.round(a.ay - f.H / 2 + 1e-9);
-    clampInto(a);
-  }, { id });
+  while (step < 4 && !fitsGrid(a.id, a.pose, (a.rot + step) % 4)) step++;
+  if (step === 4) return null;
+  const rot = (a.rot + step) % 4, f = fp(a.id, a.pose, rot);
+  const b = { ...a, rot, x: Math.round(a.ax - f.W / 2 + 1e-9), y: Math.round(a.ay - f.H / 2 + 1e-9) };
+  clampInto(b);
+  return { b, skipped: step > 1 };
+}
+function rotateAnimal(id) {
+  const t = turned(A[id]);
+  if (!t) { showToast(`There's no room to turn ${THE(id)} here.`, false, 3000); return false; }
+  const r = act('rotate', () => { const a = A[id]; a.rot = t.b.rot; a.x = t.b.x; a.y = t.b.y; }, { id });
+  if (r && t.skipped && !solved && $('#toast').classList.contains('off'))
+    showToast(`No room to turn ${THE(id)} upright here, so ${id === 'olly' ? 'he' : id === 'bunny' ? 'she' : 'it'} turned all the way around.`, false, 3600);
+  return r;
 }
 function switchPose(id) {
   return act('pose', () => {
@@ -889,8 +894,12 @@ function undo() {
 
 function afterChange(kind, before, info) {
   hideToast();
-  const followingHint = activeHint && info && activeHint.id === info.id;
-  if (kind === 'undo' || kind === 'restart' || hintDone()) clearHintVisuals(); else if (LI > 0) hideHand();
+  const prevHint = activeHint;
+  const followingHint = prevHint && info && (prevHint.id === info.id);
+  let continueHint = false;
+  if (kind === 'undo' || kind === 'restart') clearHintVisuals();
+  else if (prevHint && hintDone()) { clearHintVisuals(); continueHint = !!prevHint.then; }
+  else if (LI > 0) hideHand();
   renderAnimals(kind);
   const ev = evaluate();
   renderOverlay(ev);
@@ -905,6 +914,11 @@ function afterChange(kind, before, info) {
     if (msg) { showToast(msg, true); SFX.oops(); }
   }
   updateStatus(ev);
+  // a hint keeps guiding its animal until it is in place
+  if (LI > 0 && (activeHint || continueHint)) {
+    const st = nextStep();
+    if (st && (continueHint || st.id === activeHint.id || (activeHint.remove && st.type === 'remove'))) pointStep(st, false);
+  }
 }
 function problemSentence(ev, before, id) {
   const beforeHeavy = new Set(before.heavy.map(h => h.x + ',' + h.y));
@@ -924,8 +938,9 @@ function updateStatus(ev) {
   const st = $('#status');
   st.className = '';
   if (LI === 0 && !solved) { coach(ev); return; }
-  hideHand();
+  const previewing = drag && drag.active;
   if (solved) { st.className = 'good'; st.innerHTML = 'Perfect fit! Every dent is explained.'; return; }
+  if (previewing && ev.solved) { st.className = 'good'; st.innerHTML = 'Let go here: that fits perfectly!'; return; }
   if (!ev.anyOn) { st.innerHTML = 'Drag an animal from the basket onto the cushion.'; return; }
   const parts = [];
   if (ev.heavy.length) parts.push(`<span class="pip heavy">×</span> Too heavy in ${ev.heavy.length} spot${ev.heavy.length > 1 ? 's' : ''}`);
@@ -937,14 +952,23 @@ function updateStatus(ev) {
 }
 
 /* ---------------- tutorial coach (level 1) ---------------- */
-let coachStep = '';
+let coachStep = '', coachIntroDone = false;
 function coach(ev) {
   const st = $('#status');
   st.className = 'coach';
   const o = A.olly, sol = L.solution[0];
   const tgt = { ...sol, id: 'olly' };
-  const tcells = cellsOf(tgt);
   if (drag && drag.active) { hideHand(); return; }
+  if (!o.on && !coachIntroDone) {
+    // first explain what the board shows
+    coachStep = 'look';
+    st.innerHTML = '<span>👀 The ○ dots show how deep Olly\u2019s dent is. His heavy middle made <b>2</b>.</span><button id="coachOk">OK</button>';
+    showDeepRings();
+    const b = $('#coachOk').getBoundingClientRect();
+    showHand('tap', b.left + b.width / 2, b.top + b.height / 2);
+    return;
+  }
+  if (layers.ghost && coachStep === 'look') layers.ghost.innerHTML = '';
   if (!o.on) {
     coachStep = 'drag';
     st.innerHTML = '👉 Drag Olly from the basket onto the cushion.';
@@ -952,20 +976,49 @@ function coach(ev) {
     showHand('drag', s.x, s.y, t.x, t.y + dragLift());
   } else if (shapeKey('olly', o.pose, o.rot) !== shapeKey('olly', sol.pose, sol.rot)) {
     coachStep = 'turn';
-    st.innerHTML = '👆 Tap Olly to turn him until his shape matches the dent.';
-    const c = animalCenter('olly');
+    st.innerHTML = ev.heavy.length
+      ? '👆 Red × means too heavy: there is no dent there. Tap Olly to turn him.'
+      : '👆 His shape doesn’t match the dent yet. Tap Olly to turn him.';
+    const c = grabPoint('olly');
     showHand('tap', c.x, c.y);
   } else {
     coachStep = 'slide';
-    st.innerHTML = '✨ Now drag Olly into the dent, so every ○ dot turns ●.';
+    st.innerHTML = '✨ His shape matches now! Drag him into the dent so every ○ turns ●.';
     showHand('drag', ...slidePath('olly', tgt));
   }
 }
+function showDeepRings() {
+  let s = '';
+  OBS.forEach((r, y) => r.forEach((v, x) => {
+    if (v < 2) return;
+    const cx = pad + (x + 0.5) * cs, cy = pad + (y + 1) * cs - cs * 0.21;
+    s += `<ellipse cx="${cx}" cy="${cy}" rx="${cs * 0.34}" ry="${cs * 0.2}" fill="none" stroke="#e8896b" stroke-width="${Math.max(2.5, cs * 0.05)}"><animate attributeName="stroke-opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></ellipse>`;
+  }));
+  layers.ghost.innerHTML = s;
+}
 function slotCenter(id) { const el = document.querySelector(`[data-slot="${id}"] .art`) || document.querySelector(`[data-slot="${id}"]`); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
 function animalCenter(id) { return cellsCenterClient(cellsOf(A[id])); }
+// the animal lying on top of `id` (if any)
+function coverOf(id) {
+  const a = A[id], mine = new Set(cellsOf(a).map(c => c.x + ',' + c.y));
+  let top = null;
+  for (const b of Object.values(A)) if (b.on && b.id !== id && b.z > a.z && cellsOf(b).some(c => mine.has(c.x + ',' + c.y)) && (!top || b.z > top.z)) top = b;
+  return top;
+}
+// a cell of the animal that no one lies on top of, so touches there reach it
+function grabCell(id) {
+  const a = A[id], mine = cellsOf(a);
+  const covered = new Set(Object.values(A).filter(b => b.on && b.id !== id && b.z > a.z).flatMap(b => cellsOf(b).map(c => c.x + ',' + c.y)));
+  const free = mine.filter(c => !covered.has(c.x + ',' + c.y));
+  if (!free.length) return null;
+  const mx = mine.reduce((t, c) => t + c.x, 0) / mine.length, my = mine.reduce((t, c) => t + c.y, 0) / mine.length;
+  free.sort((p, q) => ((p.x - mx) ** 2 + (p.y - my) ** 2) - ((q.x - mx) ** 2 + (q.y - my) ** 2));
+  return free[0];
+}
+function grabPoint(id) { const c = grabCell(id); return c ? cellCenterClient(c.x, c.y) : animalCenter(id); }
 function boxCenterClient(p) { const t = targetFor(p), r = board.getBoundingClientRect(); return { x: r.left + t.cx, y: r.top + t.cy }; }
 // finger path that slides animal `id` so its box lands on placement p (grab on the body, not in a gap)
-function slidePath(id, p) { const c = animalCenter(id), b0 = boxCenterClient(A[id]), b1 = boxCenterClient(p); return [c.x, c.y, c.x + b1.x - b0.x, c.y + b1.y - b0.y]; }
+function slidePath(id, p) { const c = grabPoint(id), b0 = boxCenterClient(A[id]), b1 = boxCenterClient(p); return [c.x, c.y, c.x + b1.x - b0.x, c.y + b1.y - b0.y]; }
 function poseBtnCenter(id) { const el = document.querySelector(`[data-pose="${id}"] span`); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
 
 /* ---------------- hand + toast ---------------- */
@@ -1033,25 +1086,45 @@ function showGhost(p) {
 }
 function clearHintVisuals() { if (layers.ghost) layers.ghost.innerHTML = ''; activeHint = null; if (LI > 0) hideHand(); }
 function hintDone() { return !activeHint || (activeHint.remove ? !A[activeHint.id].on : (A[activeHint.id].on && placeKey(A[activeHint.id]) === placeKey(activeHint.target) && A[activeHint.id].pose === activeHint.target.pose)); }
-function hint() {
-  if (solved || locked) return;
-  clearHintVisuals();
-  SFX.tap();
-  if (LI === 0) { showToast('Follow the hand: it shows what to do next.', false, 3000); return; }
-  if (hintStage === 0) {
-    hintStage = 1;
-    showToast('💡 ' + L.idea + ' Tap Hint again for a pointer.', false, 6500);
+// rot-0 drop spot from which the taps the hint asks for land exactly on p
+function dropFor(p) {
+  const f0 = fp(p.id, p.pose, 0), want = placeKey(p), tb = targetFor(p);
+  let best = null, bd = Infinity;
+  for (let y = 0; y + f0.H <= L.rows; y++) for (let x = 0; x + f0.W <= L.cols; x++) {
+    let a = { id: p.id, pose: p.pose, rot: 0, x, y };
+    setAnchor(a);
+    for (let k = 0; k < 4; k++) {
+      if (placeKey(a) === want) {
+        const b = targetFor({ ...p, rot: 0, x, y });
+        const d = (b.cx - tb.cx) ** 2 + (b.cy - tb.cy) ** 2;
+        if (d < bd) { bd = d; best = { ...p, rot: 0, x, y }; }
+        break;
+      }
+      const t = turned(a);
+      if (!t) break;
+      a = t.b;
+    }
+  }
+  return best || { ...p, rot: 0 };
+}
+const cap = s => s[0].toUpperCase() + s.slice(1);
+function pointStep(step, withToast) {
+  const n = THE(step.id), N = NAME(step.id), P = PRONOUN(step.id);
+  const say = (m, ms = 6500) => { if (withToast) showToast('💡 ' + m, false, ms); };
+  // an animal with someone lying on top of it can't be grabbed: move the top one first
+  if ((step.type === 'remove' || step.type === 'rotate' || step.type === 'move') && !grabCell(step.id)) {
+    const top = coverOf(step.id);
+    const c = grabPoint(top.id), s = slotCenter(top.id);
+    showHand('drag', c.x, c.y, s.x, s.y);
+    activeHint = { id: top.id, remove: true, then: step.id };
+    say(`${cap(THE(top.id))} is lying on top of ${n}. Drag ${PRONOUN(top.id)} back to the basket first.`);
     return;
   }
-  const step = nextStep();
-  if (!step) { showToast('Everything looks right!', false); return; }
-  const n = THE(step.id), N = NAME(step.id);
-  const cap = s => s[0].toUpperCase() + s.slice(1);
   if (step.type === 'remove') {
-    const c = animalCenter(step.id), s = slotCenter(step.id);
+    const c = grabPoint(step.id), s = slotCenter(step.id);
     showHand('drag', c.x, c.y, s.x, s.y);
     activeHint = { id: step.id, remove: true };
-    showToast(`💡 ${cap(n)} didn't nap here. Drag ${PRONOUN(step.id)} back to the basket.`, false, 6000);
+    say(`${cap(n)} didn't nap here. Drag ${P} back to the basket.`);
     return;
   }
   showGhost(step.target);
@@ -1059,20 +1132,34 @@ function hint() {
   if (step.type === 'pose') {
     const c = poseBtnCenter(step.id);
     showHand('tap', c.x, c.y);
-    showToast(`💡 ${cap(n)} was ${step.target.pose === 'stretched' ? 'stretched out' : 'curled up'}. Tap ${N}'s ${step.target.pose === 'stretched' ? 'Stretch' : 'Curl'} button.`, false, 6000);
+    say(`${cap(n)} was ${step.target.pose === 'stretched' ? 'stretched out' : 'curled up'}. Tap ${N}'s ${step.target.pose === 'stretched' ? 'Stretch' : 'Curl'} button.`);
   } else if (step.type === 'place') {
-    const s = slotCenter(step.id), t = boxCenterClient({ ...step.target, rot: 0 });
+    const d = dropFor(step.target), s = slotCenter(step.id), t = boxCenterClient(d);
     showHand('drag', s.x, s.y, t.x, t.y + dragLift());
-    const turns = step.target.rot !== 0 && shapeKey(step.id, step.target.pose, 0) !== shapeKey(step.id, step.target.pose, step.target.rot);
-    showToast(turns ? `💡 Drop ${n} on the glowing outline, then tap ${PRONOUN(step.id)} to turn ${PRONOUN(step.id)} until ${PRONOUN(step.id) === 'it' ? 'it matches' : 'the shape matches'}.` : `💡 Drag ${n} onto the glowing outline.`, false, 7000);
+    const turns = placeKey(d) !== placeKey(step.target);
+    say(turns ? `Drag ${n} where the hand shows, then tap ${P} to turn ${P} into the glowing outline.` : `Drag ${n} onto the glowing outline.`, 7000);
   } else if (step.type === 'rotate') {
-    const c = animalCenter(step.id);
+    const c = grabPoint(step.id);
     showHand('tap', c.x, c.y);
-    showToast(`💡 Tap ${n} to turn ${PRONOUN(step.id)} until ${PRONOUN(step.id) === 'it' ? 'it matches' : 'the shape matches'} the glowing outline.`, false, 6000);
+    say(`Tap ${n} to turn ${P} until ${P === 'it' ? 'it matches' : 'the shape matches'} the glowing outline.`);
   } else {
     showHand('drag', ...slidePath(step.id, step.target));
-    showToast(`💡 Slide ${n} into the glowing outline.`, false, 6000);
+    say(`Slide ${n} into the glowing outline.`);
   }
+}
+function hint() {
+  if (solved || locked) return;
+  clearHintVisuals();
+  SFX.tap();
+  if (LI === 0) { showToast('Follow the hand: it shows what to do next.', false, 3000); coach(evaluate()); return; }
+  if (hintStage === 0) {
+    hintStage = 1;
+    showToast('💡 ' + L.idea + ' Tap Hint again for a pointer.', false, 6500);
+    return;
+  }
+  const step = nextStep();
+  if (!step) { showToast('Everything looks right!', false); return; }
+  pointStep(step, true);
 }
 
 /* ---------------- dragging ---------------- */
@@ -1123,23 +1210,40 @@ function beginDrag(e) {
   drag.el = g; drag.w = w; drag.h = h;
   if (drag.from === 'board' && animEls[drag.id]) animEls[drag.id].style.visibility = 'hidden';
   hideHand(); hideToast();
+  if (LI === 0 && coachStep === 'look') { coachIntroDone = true; if (layers.ghost) layers.ghost.innerHTML = ''; }
   dragLayer.appendChild(document.createElementNS(NS, 'g')).id = 'dragDots';
   SFX.pick();
   moveDrag(e);
 }
+function spriteTransform(cx, cy) {
+  return `translate(${cx} ${cy}) rotate(${drag.rot * 90}) scale(${1.06 * cs / 100}) translate(${-drag.el._W0 * 50} ${-drag.el._H0 * 50})`;
+}
+function dragAnim() {
+  if (!drag || !drag.active) return;
+  const dx = drag.tx - drag.cx, dy = drag.ty - drag.cy;
+  if (Math.abs(dx) + Math.abs(dy) < 0.4) { drag.cx = drag.tx; drag.cy = drag.ty; drag.anim = false; }
+  else { drag.cx += dx * 0.45; drag.cy += dy * 0.45; requestAnimationFrame(dragAnim); }
+  drag.el.setAttribute('transform', spriteTransform(drag.cx, drag.cy));
+}
 function moveDrag(e) {
   const left = e.clientX - drag.gx, top = e.clientY - drag.gy;
   const f = fp(drag.id, drag.pose, drag.rot);
-  drag.el.setAttribute('transform', `translate(${left + drag.w / 2} ${top + drag.h / 2}) rotate(${drag.rot * 90}) scale(${1.06 * cs / 100}) translate(${-drag.el._W0 * 50} ${-drag.el._H0 * 50})`);
   const o = boardOrigin();
-  const cx = left + drag.w / 2, cy = top + drag.h / 2;
-  const inside = cx > o.r.left - cs * 0.3 && cx < o.r.right + cs * 0.3 && cy > o.r.top - cs * 0.3 && cy < o.r.bottom + cs * 0.3;
+  const fx = left + drag.w / 2, fy = top + drag.h / 2;
+  const inside = fx > o.r.left - cs * 0.3 && fx < o.r.right + cs * 0.3 && fy > o.r.top - cs * 0.3 && fy < o.r.bottom + cs * 0.3;
   let snap = null;
   if (inside) {
     snap = { x: Math.round((left - o.x) / cs), y: Math.round((top - o.y) / cs) };
     snap.x = Math.max(0, Math.min(L.cols - f.W, snap.x));
     snap.y = Math.max(0, Math.min(L.rows - f.H, snap.y));
   }
+  // the held animal is pulled onto the cell it will drop into, so what you see is what you get
+  if (snap) {
+    const sx = o.x + (snap.x + f.W / 2) * cs, sy = o.y + (snap.y + f.H / 2) * cs;
+    drag.tx = sx + (fx - sx) * 0.2; drag.ty = sy + (fy - sy) * 0.2;
+  } else { drag.tx = fx; drag.ty = fy; }
+  if (drag.cx == null) { drag.cx = drag.tx; drag.cy = drag.ty; drag.el.setAttribute('transform', spriteTransform(drag.cx, drag.cy)); }
+  if (!drag.anim) { drag.anim = true; requestAnimationFrame(dragAnim); }
   const key = snap ? snap.x + ',' + snap.y : '';
   if (key !== drag.snapKey) {
     drag.snapKey = key; drag.snap = snap;
@@ -1148,7 +1252,9 @@ function moveDrag(e) {
       layers.snap.innerHTML = `<path d="${regionFill(set, cs * 0.04)}" fill="#fff" fill-opacity=".22"/><path d="${regionPath(set, cs * 0.04)}" fill="none" stroke="#fff" stroke-width="${Math.max(2.5, cs * 0.06)}" stroke-linecap="round" stroke-dasharray="${cs * 0.14} ${cs * 0.1}"/>`;
       SFX.tick();
     } else layers.snap.innerHTML = '';
-    renderOverlay();
+    const ev = evaluate(dragExtra());
+    renderOverlay(ev);
+    if (LI > 0) updateStatus(ev);
   }
 }
 function onMove(e) {
@@ -1176,11 +1282,15 @@ function onUp(e) {
   dragLayer.innerHTML = '';
   layers.snap.innerHTML = '';
   drag = null;
-  if (d.snap && e.type !== 'pointercancel') {
+  if (e.type === 'pointercancel') {
+    // an interrupted drag changes nothing
+    if (animEls[d.id]) animEls[d.id].style.visibility = '';
+    renderOverlay(); updateStatus(evaluate());
+    return;
+  }
+  if (d.snap) {
     // start the board animal's tween from where the sprite was
-    const f = fp(d.id, d.pose, d.rot);
-    const left = e.clientX - d.gx, top = e.clientY - d.gy;
-    disp[d.id] = { cx: left - o.r.left + f.W * cs / 2, cy: top - o.r.top + f.H * cs / 2, ang: d.rot * 90, tang: d.rot * 90, sc: 1.06, fresh: true };
+    disp[d.id] = { cx: d.cx - o.r.left, cy: d.cy - o.r.top, ang: d.rot * 90, tang: d.rot * 90, sc: 1.06, fresh: true };
     const moved = !a.on || a.x !== d.snap.x || a.y !== d.snap.y || a.rot !== d.rot;
     if (moved) placeAnimal(d.id, d.pose, d.rot, d.snap.x, d.snap.y);
     else { renderAnimals(); renderOverlay(); updateStatus(evaluate()); }
@@ -1306,10 +1416,13 @@ function openModal(html, onClose) { $('#modalCard').innerHTML = html; $('#modal'
 function closeModal() { $('#modal').classList.add('hidden'); const f = modalOnClose; modalOnClose = null; if (f) f(); }
 function howtoHTML() {
   return `<ol>
-    <li><span class="num">1</span>${icoDrag()}<span><b>Drag</b> an animal from the basket onto the cushion.</span></li>
-    <li><span class="num">2</span>${icoTurn()}<span><b>Tap</b> it to turn it until it fits the dent.</span></li>
-    <li><span class="num">3</span>${icoDots()}<span><b>Fill every dent dot</b> and match each fur tuft to win.</span></li>
+    <li><span class="num">1</span>${icoDent()}<span><b>Dots show how deep</b> each dent is. Heavy parts dent deeper.</span></li>
+    <li><span class="num">2</span>${icoDrag()}<span><b>Drag</b> animals onto the cushion. <b>Tap</b> one to turn it.</span></li>
+    <li><span class="num">3</span>${icoDots()}<span><b>Fill every dot exactly.</b> Each fur tuft needs its owner on it.</span></li>
   </ol>`;
+}
+function icoDent() {
+  return `<svg class="ico" viewBox="0 0 50 40"><rect x="1" y="3" width="48" height="34" rx="9" fill="#f6cdbd" stroke="#e29c86" stroke-width="2"/><rect x="7" y="9" width="36" height="22" rx="8" fill="#a85f4f" opacity=".22"/><rect x="13" y="14" width="24" height="13" rx="6.5" fill="#fffaf3" stroke="#9b7b6a" stroke-width="1.4"/><circle cx="20.5" cy="20.5" r="3.4" fill="#fff" stroke="#7a5a48" stroke-width="1.6"/><circle cx="29.5" cy="20.5" r="3.4" fill="#fff" stroke="#7a5a48" stroke-width="1.6"/></svg>`;
 }
 function icoDrag() {
   return `<svg class="ico" viewBox="0 0 50 40"><rect x="2" y="24" width="20" height="13" rx="4" fill="#e9c9a2" stroke="#cfa477" stroke-width="2"/><rect x="27" y="6" width="21" height="31" rx="7" fill="#f6cdbd" stroke="#e29c86" stroke-width="2"/><circle cx="12" cy="24" r="6" fill="#f2c27b" stroke="#c98a3f" stroke-width="2"/><path d="M15 17q8-12 18-6" fill="none" stroke="#e8896b" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 3"/><path d="M30 8l4 3.5-4.8 1.6" fill="none" stroke="#e8896b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1333,12 +1446,17 @@ function legendHTML() {
 }
 function openHowto() {
   SFX.tap();
-  openModal(`<h2>How to play</h2><div class="howto">${howtoHTML()}</div>${legendHTML()}<div class="row"><button class="btn-main" data-act="close">Got it</button></div>`);
+  const tips = [
+    'Drag an animal <b>off the cushion</b> to put it back in the basket.',
+    L && L.poses ? 'Tap <b>Stretch / Curl</b> on a basket card to change how an animal lies.' : '',
+    '<b>Hint</b> gives an idea first, then points at a move.',
+  ].filter(Boolean).map(t => `<div>• ${t}</div>`).join('');
+  openModal(`<h2>How to play</h2><div class="howto">${howtoHTML()}</div>${legendHTML()}<div class="legend tips">${tips}</div><div class="row"><button class="btn-main" data-act="close">Got it</button></div>`);
 }
 const CALLOUTS = {
   fur: () => `<h2>Fur clues</h2>
-    <div class="diagram">${calloutPair('golden', 'olly', 'curled')}${calloutPair('white', 'bunny', 'curled')}</div>
-    <p>A fur tuft means <b>that animal lay on that spot</b>. Cover each tuft with the right animal.</p>`,
+    <div class="diagram" style="flex-wrap:wrap;gap:4px">${calloutPair('golden', 'olly', 'curled')}${calloutPair('gray', 'kitten', 'curled')}${calloutPair('white', 'bunny', 'curled')}</div>
+    <p>A fur tuft means <b>that animal lay on that spot</b>. When a dent could fit two ways, the fur tells you which.</p>`,
   stack: () => `<h2>Dents add up</h2>
     <div class="diagram">${addDiagram()}</div>
     <p>Animals can sleep <b>on top of each other</b>. Where they overlap, their dents add up: a 2-dot part under a 1-dot part makes <b>3 dots</b>.</p>`,
@@ -1350,7 +1468,7 @@ const CALLOUTS = {
     <p>Olly and the kitten can sleep <b>curled up</b> or <b>stretched out</b>. Tap the <b>Stretch / Curl</b> button on their basket card.</p>`,
 };
 function calloutPair(fur, id, pose) {
-  return `<div style="display:flex;align-items:center;gap:4px;margin:0 6px">${tuftSVG(fur, 30)}<svg width="18" height="14" viewBox="0 0 18 14"><path d="M2 7h12M10 3l4 4-4 4" fill="none" stroke="#8a6f63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${miniSVG(id, pose, 20)}</div>`;
+  return `<div style="display:flex;align-items:center;gap:3px;margin:0 3px">${tuftSVG(fur, 26)}<svg width="18" height="14" viewBox="0 0 18 14"><path d="M2 7h12M10 3l4 4-4 4" fill="none" stroke="#8a6f63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${miniSVG(id, pose, id === 'olly' ? 15 : 18)}</div>`;
 }
 function addDiagram() {
   const pill = (n, green) => { const r = 5, gap = 3.5, w = n * 2 * r + (n - 1) * gap + 9; let d = `<svg width="${w}" height="20" viewBox="0 0 ${w} 20"><rect x="1" y="1" width="${w - 2}" height="18" rx="9" fill="${green ? '#eef8e9' : '#fffaf3'}" stroke="${green ? '#5f9e55' : '#9b7b6a'}" stroke-width="1.6"/>`; for (let i = 0; i < n; i++) d += `<circle cx="${4.5 + r + i * (2 * r + gap)}" cy="10" r="${r}" fill="${green ? '#4f8a46' : '#7a5a48'}"/>`; return d + '</svg>'; };
@@ -1384,7 +1502,7 @@ function loadLevel(n) {
   LI = n - 1; L = LEVELS[LI];
   OBS = L.depth.map(r => r.split('').map(Number));
   session++;
-  A = {}; zc = 1; hist = []; solved = false; locked = false; hintStage = 0; activeHint = null;
+  A = {}; zc = 1; hist = []; solved = false; locked = false; hintStage = 0; activeHint = null; coachIntroDone = false; coachStep = '';
   for (const k in disp) delete disp[k];
   for (const id of L.tray) A[id] = { id, pose: ANIMALS[id].defaultPose, rot: 0, x: 0, y: 0, on: false, z: 0, ax: 0, ay: 0 };
   SOLS = solveLevel(L);
@@ -1482,6 +1600,7 @@ window.addEventListener('pointercancel', onUp);
 document.addEventListener('click', e => {
   const pb = e.target.closest('[data-pose]');
   if (pb && !locked && !solved) { audio(); switchPose(pb.dataset.pose); return; }
+  if (e.target.closest('#coachOk')) { audio(); SFX.tap(); coachIntroDone = true; if (layers.ghost) layers.ghost.innerHTML = ''; updateStatus(evaluate()); return; }
   const go = e.target.closest('[data-go]');
   if (go) { audio(); loadLevel(+go.dataset.go); return; }
   const actEl = e.target.closest('[data-act]');
@@ -1503,6 +1622,16 @@ $('#homeBtn').addEventListener('click', () => { audio(); showStart(); });
 $('#muteBtn').addEventListener('click', () => { muted = !muted; store.set('muted', muted); renderMute(); audio(); SFX.tap(); });
 ['gesturestart', 'gesturechange', 'dblclick'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (!e.target.closest('#modal .card')) e.preventDefault(); }, { passive: false });
+// re-fit the board whenever its space changes (status line height, rotation, window size)
+let lastWrap = '';
+if (window.ResizeObserver) new ResizeObserver(() => {
+  const w = $('#boardWrap'), k = w.clientWidth + 'x' + w.clientHeight;
+  if (k === lastWrap || !L || $('#game').classList.contains('hidden') || (drag && drag.active)) return;
+  lastWrap = k;
+  layout();
+  if (LI === 0 && !solved) updateStatus(evaluate());
+  else if (activeHint) { const st = nextStep(); if (st) pointStep(st, false); }
+}).observe($('#boardWrap'));
 let resizeT = 0;
 window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (L && !$('#game').classList.contains('hidden')) { layout(); renderTray(); updateStatus(evaluate()); } }, 60); });
 
@@ -1527,6 +1656,7 @@ window.game = {
   },
   cellCenter(x, y) { return cellCenterClient(x, y); },
   animalCenter(id) { return animalCenter(id); },
+  grabPoint(id) { return grabPoint(id); },
   slotCenter(id) { return slotCenter(id); },
   target(id) { const p = L.solution.find(q => q.id === id); return p && cellsCenterClient(cellsOf(p)); },
   targetBox(id) { const p = L.solution.find(q => q.id === id); return p && boxCenterClient(p); },

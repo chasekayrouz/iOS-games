@@ -97,7 +97,11 @@ await page.screenshot({ path: OUT + '01-level1-start.png' });
 // ---------- level 1 tutorial with real touches ----------
 console.log('Level 1 tutorial');
 let st = await page.evaluate(() => game.state);
-ok(st.coachStep === 'drag', 'coach starts by asking to drag Olly');
+ok(st.coachStep === 'look', 'coach first explains what the dots mean');
+console.log('    coach[look]: ' + await page.$eval('#status', el => el.innerText.replace(/\n/g, ' ')));
+await tapSel(page, '#coachOk');
+st = await page.evaluate(() => game.state);
+ok(st.coachStep === 'drag', 'after OK, coach asks to drag Olly');
 const handVisible = await page.evaluate(() => getComputedStyle(document.querySelector('#hand')).animationName !== 'none');
 ok(handVisible, 'pulsing hand is animating');
 {
@@ -146,6 +150,29 @@ for (let n = 2; n <= N; n++) {
   const goal = await page.$eval('#goal', el => el.innerText.replace(/\n/g, ' '));
   console.log(`    goal: ${goal}`);
   await page.screenshot({ path: OUT + `0${n}-level${n}-start.png` });
+  if (n === 4) {
+    // hint with stacked animals: Olly (the decoy) placed, Bunny dropped on top of him
+    await page.evaluate(() => { game.loadLevel(4); });
+    await sleep(200);
+    const lift = await page.evaluate(() => game.dragLift());
+    let s = await page.evaluate(() => game.slotCenter('olly'));
+    let t = await page.evaluate(() => game.cellCenter(2, 1));
+    await touchDrag(page, s.x, s.y, t.x, t.y + 0.5 * (await page.evaluate(() => game.state.cell)) + lift);
+    s = await page.evaluate(() => game.slotCenter('bunny'));
+    t = await page.evaluate(() => game.cellCenter(1, 1));
+    const cell = await page.evaluate(() => game.state.cell);
+    await touchDrag(page, s.x, s.y, t.x + cell / 2, t.y + cell / 2 + lift);
+    const on = await page.evaluate(() => [game.state.animals.olly.on, game.state.animals.bunny.on]);
+    await tapSel(page, '#hintBtn'); await tapSel(page, '#hintBtn');
+    const msg = await page.evaluate(() => document.querySelector('#toast .msg').innerText);
+    console.log(`    stacked hint: ${msg}`);
+    const handFrom = await page.evaluate(() => { const h = document.querySelector('#hand'); return { x: parseFloat(h.style.getPropertyValue('--x')) + 4, y: parseFloat(h.style.getPropertyValue('--y')) + 2, x2: parseFloat(h.style.getPropertyValue('--x2')) + 4, y2: parseFloat(h.style.getPropertyValue('--y2')) + 2 }; });
+    await touchDrag(page, handFrom.x, handFrom.y, handFrom.x2, handFrom.y2);
+    const after = await page.evaluate(() => game.state.animals);
+    const named = /Olly didn't nap here/.test(msg) ? 'olly' : /Bunny is lying on top/.test(msg) ? 'bunny' : null;
+    ok(on[0] && named && !after[named].on, `following the stacked-board hint moves the animal it names (${named})`);
+    await page.screenshot({ path: OUT + '04-level4-hint-stacked.png' });
+  }
   if (n === 2) {
     // real-touch checks: drag Bunny on, tap to rotate, drag back to basket, undo, restart
     const s = await page.evaluate(() => game.slotCenter('bunny'));
