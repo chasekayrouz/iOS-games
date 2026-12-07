@@ -31,7 +31,7 @@ let page, cdp;
 async function newPage(w, h) {
   if (page) await page.close();
   page = await browser.newPage();
-  page.on('console', m => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+  page.on('console', m => { if (m.type() === 'error') errors.push(`console: ${m.text()}${m.location()?.url ? ' (' + m.location().url + ')' : ''}`); });
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   cdp = await page.createCDPSession();
