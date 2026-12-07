@@ -1,7 +1,7 @@
 # Cozy puzzle prototypes: shared spec
 
-Four quick playable prototypes of new cozy puzzle ideas for iPhone. A
-playtester will try all four on her phone and pick favorites, so the goal is to
+This brief covers the original cozy puzzle prototypes for iPhone. A
+playtester will try them on her phone and pick favorites, so the goal is to
 find out whether each core idea is fun. Polish the core loop and the
 instructions, not menus or meta features. App Store builds come later; for
 now each game is a web prototype hosted on GitHub Pages.
@@ -9,12 +9,11 @@ now each game is a web prototype hosted on GitHub Pages.
 | Game | Folder | Live URL |
 |---|---|---|
 | A Little More Fluff | `LittleMoreFluff/` | https://chasekayrouz.github.io/iOS-games/LittleMoreFluff/ |
-| Lend Me a Moment | `LendMeAMoment/` | https://chasekayrouz.github.io/iOS-games/LendMeAMoment/ |
 | Who Slept Here? | `WhoSleptHere/` | https://chasekayrouz.github.io/iOS-games/WhoSleptHere/ |
 | Last Pull Press | `LastPullPress/` | https://chasekayrouz.github.io/iOS-games/LastPullPress/ |
 
-Each folder has a `DESIGN.md` for that game. The root `index.html` is a
-landing page linking all four.
+Each game above has a `DESIGN.md` in its folder. The root `index.html`
+also links to [GemSculpt](GemSculpt/README.md), an existing two-level 3D puzzle.
 
 ## Working in this shared repo (important)
 
@@ -89,10 +88,10 @@ Four agents work in this same checkout at the same time, one per game folder.
   solve() }` where `solve()` applies a known solution through the same code
   path the UI uses.
 - Smoke test at `<Folder>/tools/smoke.mjs` using the system Chrome, with
-  puppeteer-core borrowed from the GemSculpt checkout:
+  puppeteer-core installed with `npm ci --prefix GemSculpt` from the repo root:
   ```js
   import { createRequire } from 'node:module';
-  const require = createRequire('/Users/Chase/codex-playground/GemSculpt/package.json');
+  const require = createRequire(new URL('../../GemSculpt/package.json', import.meta.url));
   const puppeteer = require('puppeteer-core');
   // executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   ```

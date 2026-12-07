@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 const require = createRequire(
-  "/Users/Chase/codex-playground/GemSculpt/package.json",
+  new URL("../../GemSculpt/package.json", import.meta.url),
 );
 const browser = await require("puppeteer-core").launch({
   executablePath:
